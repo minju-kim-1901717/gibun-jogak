@@ -4,126 +4,208 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>한 줄 감정 일기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf8f5;--card:#fff;--text:#2b2b2b;--muted:#8a8580;--line:#ece7e1;--accent:#e07a5f;--accent-soft:#fbe9e3}
-@media (prefers-color-scheme:dark){:root{--bg:#1c1b1a;--card:#262523;--text:#eeeae5;--muted:#9a948d;--line:#3a3835;--accent:#f08a6e;--accent-soft:#3d2c27}}
+:root{
+  --desk:#e8ddcb;--paper:#fffaf0;--ink:#3b3530;--muted:#9b8f82;--rule:#e7dac6;--margin:#efb6ab;
+  --accent:#c8553d;--accent-soft:rgba(200,85,61,.08);--tape:rgba(236,170,150,.6);--memo:#fff1a8;--memo-ink:#4a4030;
+  --hand:'Gowun Dodum','Apple SD Gothic Neo',sans-serif;
+  --serif:'Gowun Batang','AppleMyungjo','Noto Serif KR',serif;
+  --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .35 0 0 0 0 .2 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme:dark){:root{
+  --desk:#1b1815;--paper:#2a2521;--ink:#ece2d4;--muted:#a39583;--rule:#3d3630;--margin:#6e3f37;
+  --accent:#e8907a;--accent-soft:rgba(232,144,122,.1);--tape:rgba(190,110,95,.45);--memo:#4b4430;--memo-ink:#f1e6c8}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif;line-height:1.5}
-main{max-width:560px;margin:0 auto;padding:24px 16px 48px;display:flex;flex-direction:column;gap:16px}
-header h1{font-size:22px;margin:0}
-header p{margin:2px 0 0;color:var(--muted);font-size:14px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
-.card h2{font-size:15px;margin:0 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
-.links{display:flex;gap:12px}
-.moods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.mood{border:2px solid transparent;background:var(--bg);border-radius:12px;padding:8px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;font:inherit;font-size:12px;color:var(--muted);min-width:0}
-.mood span{font-size:28px;line-height:1.25}
-.mood em{font-style:normal;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mood:hover{border-color:var(--line)}
-.mood.on{border-color:var(--accent);background:var(--accent-soft);color:var(--text)}
-.mood.hid{opacity:.35;border:2px dashed var(--line)}
-.mood.add{border:2px dashed var(--line);background:none}
-.mood.add span{font-size:24px;color:var(--muted)}
-.hint{font-size:12px;color:var(--muted);margin:10px 0 0}
-.addform{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
+body{margin:0;background:var(--desk) var(--grain);color:var(--ink);font-family:var(--serif);line-height:1.6;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
+main{max-width:600px;margin:0 auto;padding:40px 14px 48px}
+
+/* ---------- 공책 한 장 ---------- */
+.page{position:relative;background:var(--paper) var(--grain);border-radius:3px 12px 12px 3px;padding:44px 26px 34px 56px;
+  box-shadow:0 1px 2px rgba(60,40,20,.08),0 18px 36px -14px rgba(70,45,20,.35),inset 16px 0 18px -16px rgba(60,40,20,.25)}
+.page::before{content:'';position:absolute;top:0;bottom:0;left:40px;width:1.5px;background:var(--margin);opacity:.7}
+.page::after{content:'';position:absolute;top:18px;bottom:18px;left:12px;width:14px;
+  background:radial-gradient(circle at 7px 7px,var(--desk) 4.5px,rgba(0,0,0,.08) 5.5px,transparent 6px) 0 0/14px 34px repeat-y}
+.tape{position:absolute;top:-13px;left:50%;width:120px;height:28px;transform:translateX(-50%) rotate(-3deg);background:var(--tape);
+  clip-path:polygon(3% 0,97% 4%,100% 50%,96% 100%,2% 96%,0 45%);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+
+header{margin-bottom:22px}
+.brand{font-family:var(--hand);font-size:13px;letter-spacing:.5px;color:var(--muted);margin:0}
+header h1{font-family:var(--serif);font-weight:700;font-size:30px;line-height:1.25;margin:2px 0 0;letter-spacing:-.3px}
+
+section{position:relative}
+.sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px}
+h2{font-family:var(--serif);font-weight:700;font-size:18px;margin:0;line-height:1.2}
+.links{display:flex;gap:14px}
+.link{background:none;border:0;color:var(--muted);font-family:var(--hand);font-size:13px;cursor:pointer;padding:0;white-space:nowrap;
+  text-decoration:underline dotted;text-underline-offset:3px}
+.link:hover{color:var(--accent)}
+.divider{border:0;height:14px;margin:26px 0;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='14'%3E%3Cpath d='M0 7 Q10 2 20 7 T40 7' fill='none' stroke='%23c9b9a3' stroke-width='1.4'/%3E%3C/svg%3E") repeat-x center/40px 14px;opacity:.8}
+
+/* ---------- 감정 스티커 ---------- */
+.moods{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.moods::-webkit-scrollbar{display:none}
+.mpage{flex:0 0 100%;scroll-snap-align:start;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,76px);gap:6px 4px;padding:3px 2px}
+.dots{display:flex;justify-content:center;gap:7px;margin-top:6px}
+.dots button{width:7px;height:7px;border-radius:50%;border:0;background:var(--rule);padding:0;cursor:pointer}
+.dots button.on{background:var(--accent)}
+.mood{border:2px solid transparent;background:none;border-radius:52% 48% 50% 46%/48% 54% 46% 52%;padding:6px 2px 2px;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;color:var(--muted);min-width:0;transition:transform .15s}
+.mood span{font-size:32px;line-height:1.2;display:block;filter:drop-shadow(0 2px 1px rgba(60,40,20,.15))}
+.mood:nth-child(4n+1) span{transform:rotate(-6deg)}
+.mood:nth-child(4n+2) span{transform:rotate(4deg)}
+.mood:nth-child(4n+3) span{transform:rotate(-2deg)}
+.mood:nth-child(4n) span{transform:rotate(7deg)}
+.mood em{font-style:normal;font-family:var(--hand);font-size:13px;margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mood:hover{transform:translateY(-2px)}
+.mood.on{border-color:var(--accent);color:var(--ink);background:var(--accent-soft)}
+.mood.hid{opacity:.3;border:2px dashed var(--rule)}
+.mood.add{border:2px dashed var(--rule)}
+.mood.add span{font-size:26px;color:var(--muted);filter:none;font-family:var(--hand)}
+.hint{font-size:13px;color:var(--muted);margin:10px 0 0}
+
+/* ---------- 감정 추가 ---------- */
+.addform{margin-top:14px;padding:14px;border:1.5px dashed var(--rule);border-radius:10px;background:var(--accent-soft)}
 .picker{max-height:220px;overflow-y:auto;margin:-4px;padding:4px}
-.picker h3{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+.picker h3{font-family:var(--hand);font-weight:400;font-size:12px;color:var(--muted);margin:8px 0 2px}
 .picker h3:first-child{margin-top:0}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
-.pick{font-size:24px;aspect-ratio:1;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;padding:0;line-height:1}
-.pick:hover{background:var(--card)}
-.pick.on{border-color:var(--accent);background:var(--accent-soft)}
-.pick:disabled{opacity:.2;cursor:default;background:none}
-.chosen{flex:0 0 44px;font-size:26px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);border:1px solid var(--line)}
-.row{display:flex;gap:8px;margin-top:12px}
-input[type=text]{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
-.addform input[type=text]{background:var(--card)}
-input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
-.primary{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:0 18px;font:inherit;font-weight:600;cursor:pointer}
-.primary:disabled{opacity:.4;cursor:default}
-.meta{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px;min-height:18px}
-.link{background:none;border:0;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;text-decoration:underline;padding:0;white-space:nowrap}
-.nav{display:flex;align-items:center;gap:4px}
-.nav button{background:none;border:1px solid var(--line);color:var(--text);border-radius:8px;width:30px;height:30px;cursor:pointer;font:inherit}
-.nav button:disabled{opacity:.3;cursor:default}
-.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
-.wd{font-size:11px;color:var(--muted);padding-bottom:4px}
-.wd:first-child{color:#e63946}
-.day{aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:var(--bg);color:var(--text);font:inherit;font-size:11px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1.1}
+.pick{font-size:24px;aspect-ratio:1;border:2px solid transparent;border-radius:50%;background:none;cursor:pointer;padding:0;line-height:1}
+.pick:hover{transform:scale(1.12)}
+.pick.on{border-color:var(--accent)}
+.pick:disabled{opacity:.2;cursor:default;transform:none}
+.chosen{flex:0 0 40px;font-size:28px;display:flex;align-items:center;justify-content:center}
+
+/* ---------- 쓰는 줄 ---------- */
+.row{display:flex;gap:10px;margin-top:14px;align-items:flex-end}
+input[type=text]{flex:1;min-width:0;border:0;border-bottom:1.5px solid var(--rule);background:none;border-radius:0;
+  font-family:var(--serif);font-size:18px;line-height:1.5;padding:6px 2px 4px}
+input[type=text]::placeholder{color:var(--muted);opacity:.7}
+input[type=text]:focus{outline:none;border-bottom-color:var(--accent)}
+.primary{flex-shrink:0;background:none;color:var(--accent);border:2px solid var(--accent);border-radius:46% 54% 50% 50%/55% 45% 55% 45%;
+  padding:4px 16px;font-family:var(--serif);font-weight:700;font-size:15px;cursor:pointer;transform:rotate(-4deg);transition:.15s}
+.primary:not(:disabled):hover{background:var(--accent);color:var(--paper)}
+.primary:disabled{opacity:.3;cursor:default}
+.meta{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;color:var(--muted);margin-top:6px;min-height:18px}
+.meta .link{font-size:12px}
+
+/* ---------- 달력 ---------- */
+.nav{display:flex;gap:2px}
+.nav button{background:none;border:0;color:var(--ink);width:30px;height:30px;cursor:pointer;font-family:var(--serif);font-size:22px;line-height:1}
+.nav button:disabled{opacity:.25;cursor:default}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.wd{font-family:var(--hand);font-size:12px;padding-bottom:4px;color:var(--muted)}
+.wd:first-child{color:var(--accent)}
+.day{aspect-ratio:1;border:1.5px solid transparent;border-radius:50% 46% 52% 48%/48% 52% 46% 54%;background:none;cursor:pointer;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1.1;font-size:11px;color:var(--muted)}
 .day .e{font-size:20px;height:22px}
-.day.empty{background:none;cursor:default}
+.day.empty{cursor:default}
 .day:disabled{opacity:.3;cursor:default}
-.day.today{border-color:var(--muted)}
-.day.sel{border:2px solid var(--accent)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stat b{display:block;font-size:22px}
-.stat small{color:var(--muted);font-size:12px}
-.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin-top:14px;background:var(--bg)}
-.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;color:var(--muted)}
+.day.today{border-style:dashed;border-color:var(--muted)}
+.day.sel{border:2px solid var(--accent);color:var(--ink)}
+.day:not(:disabled):not(.empty):hover{background:var(--accent-soft)}
+
+/* ---------- 포스트잇 ---------- */
+.memo{position:relative;background:var(--memo) var(--grain);color:var(--memo-ink);margin:30px -4px 4px;padding:22px 18px 14px;
+  transform:rotate(-1.2deg);box-shadow:0 10px 16px -10px rgba(60,40,20,.4),0 1px 1px rgba(0,0,0,.05)}
+.memo::before{content:'';position:absolute;top:-11px;left:22px;width:70px;height:22px;background:var(--tape);transform:rotate(4deg);
+  clip-path:polygon(4% 0,100% 6%,96% 100%,0 94%)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.stat b{display:block;font-family:var(--serif);font-weight:700;font-size:24px;line-height:1.3}
+.stat small{font-size:12px;opacity:.75}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:14px;background:rgba(0,0,0,.07)}
+.legend{display:flex;flex-wrap:wrap;gap:2px 14px;margin-top:10px;font-family:var(--hand);font-size:13px}
+
+/* ---------- 지난 기록 ---------- */
 .list{list-style:none;margin:0;padding:0}
-.list li{display:flex;gap:10px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);cursor:pointer}
-.list li:first-child{border-top:0}
-.list .d{font-size:12px;color:var(--muted);width:56px;flex-shrink:0}
-.list .t{flex:1;word-break:break-all}
-.list .none{color:var(--muted);cursor:default;justify-content:center}
-footer{display:flex;justify-content:center;gap:16px}
-.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%)}
+.list li{display:flex;gap:10px;align-items:baseline;padding:9px 2px 5px;border-bottom:1.5px solid var(--rule);cursor:pointer}
+.list li:hover .t{color:var(--accent)}
+.list .d{font-size:12px;color:var(--muted);width:52px;flex-shrink:0}
+.list .em{font-size:18px}
+.list .t{flex:1;word-break:break-all;font-family:var(--serif);font-size:15px;line-height:1.6}
+.list .more{justify-content:center;border:0;cursor:default;padding-top:8px}
+.list .none{color:var(--muted);cursor:default;justify-content:center;font-family:var(--hand);font-size:14px;border:0}
+
+footer{display:flex;justify-content:center;gap:18px;margin-top:22px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px) rotate(-1.5deg);background:var(--paper);color:var(--ink);
+  border:1px solid var(--rule);padding:6px 18px;border-radius:4px;font-family:var(--hand);font-size:14px;opacity:0;transition:.25s;pointer-events:none;
+  box-shadow:0 8px 18px -8px rgba(60,40,20,.4)}
+.toast.show{opacity:1;transform:translateX(-50%) rotate(-1.5deg)}
+
+@media (max-width:420px){
+  main{padding:30px 8px 40px}
+  .page{padding:40px 16px 28px 44px}
+  .page::before{left:32px}
+  .page::after{left:8px}
+  header h1{font-size:26px}
+}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <h1>한 줄 감정 일기</h1>
-    <p id="todayLabel"></p>
-  </header>
+  <article class="page">
+    <div class="tape" aria-hidden="true"></div>
+    <header>
+      <p class="brand">한 줄 감정 일기</p>
+      <h1 id="todayLabel"></h1>
+    </header>
 
-  <section class="card">
-    <h2>
-      <span id="editorTitle"></span>
-      <span class="links"><button class="link" id="goToday" hidden>오늘로</button><button class="link" id="editMoods">감정 편집</button></span>
-    </h2>
-    <div class="moods" id="moods"></div>
-    <p class="hint" id="editHint" hidden>숨길 감정을 눌러 주세요. 흐리게 보이는 감정은 다시 누르면 돌아와요. 숨겨도 지난 기록은 그대로 남아요.</p>
-    <div class="addform" id="addForm" hidden>
-      <div class="picker" id="picker"></div>
-      <div class="row">
-        <span class="chosen" id="chosen"></span>
-        <input type="text" id="newLabel" placeholder="이모지를 골라 주세요" maxlength="6" aria-label="감정 이름">
-        <button class="primary" id="addOk" disabled>추가</button>
+    <section>
+      <div class="sec-head">
+        <h2 id="editorTitle"></h2>
+        <span class="links"><button class="link" id="goToday" hidden>오늘로</button><button class="link" id="editMoods">감정 편집</button></span>
       </div>
-      <div class="meta"><span>이름은 바꿀 수 있어요</span><button class="link" id="addCancel">취소</button></div>
-    </div>
-    <div class="row" id="writeRow">
-      <input type="text" id="text" maxlength="80" placeholder="오늘을 한 줄로 남겨 보세요" autocomplete="off">
-      <button class="primary" id="saveBtn" disabled>저장</button>
-    </div>
-    <div class="meta" id="writeMeta"><span id="status"></span><span id="count">0/80</span></div>
-  </section>
+      <div class="moods" id="moods"></div>
+      <div class="dots" id="moodDots" hidden></div>
+      <p class="hint" id="editHint" hidden>숨길 감정을 눌러 주세요. 흐리게 보이는 감정은 다시 누르면 돌아와요. 숨겨도 지난 기록은 그대로 남아요.</p>
+      <div class="addform" id="addForm" hidden>
+        <div class="picker" id="picker"></div>
+        <div class="row">
+          <span class="chosen" id="chosen"></span>
+          <input type="text" id="newLabel" placeholder="이모지를 골라 주세요" maxlength="6" aria-label="감정 이름">
+          <button class="primary" id="addOk" disabled>추가</button>
+        </div>
+        <div class="meta"><span>이름은 바꿀 수 있어요</span><button class="link" id="addCancel">취소</button></div>
+      </div>
+      <div class="row" id="writeRow">
+        <input type="text" id="text" maxlength="80" placeholder="오늘을 한 줄로 남겨 보세요" autocomplete="off">
+        <button class="primary" id="saveBtn" disabled>기록</button>
+      </div>
+      <div class="meta" id="writeMeta"><span id="status"></span><span id="count">0/80</span></div>
+    </section>
 
-  <section class="card">
-    <h2>
-      <span id="monthLabel"></span>
-      <span class="nav"><button id="prevM" aria-label="이전 달">‹</button><button id="nextM" aria-label="다음 달">›</button></span>
-    </h2>
-    <div class="cal" id="cal"></div>
-  </section>
+    <hr class="divider">
 
-  <section class="card">
-    <div class="stats">
-      <div class="stat"><b id="streak">0</b><small>연속 기록</small></div>
-      <div class="stat"><b id="monthCount">0</b><small>이번 달 기록</small></div>
-      <div class="stat"><b id="totalCount">0</b><small>전체 기록</small></div>
-    </div>
-    <div class="bar" id="bar"></div>
-    <div class="legend" id="legend"></div>
-  </section>
+    <section>
+      <div class="sec-head">
+        <h2 id="monthLabel"></h2>
+        <span class="nav"><button id="prevM" aria-label="이전 달">‹</button><button id="nextM" aria-label="다음 달">›</button></span>
+      </div>
+      <div class="cal" id="cal"></div>
+    </section>
 
-  <section class="card">
-    <h2 id="listTitle"></h2>
-    <ul class="list" id="list"></ul>
-  </section>
+    <aside class="memo">
+      <div class="stats">
+        <div class="stat"><b id="streak">0</b><small>연속 기록</small></div>
+        <div class="stat"><b id="monthCount">0</b><small>이번 달</small></div>
+        <div class="stat"><b id="totalCount">0</b><small>지금까지</small></div>
+      </div>
+      <div class="bar" id="bar"></div>
+      <div class="legend" id="legend"></div>
+    </aside>
+
+    <hr class="divider">
+
+    <section>
+      <div class="sec-head"><h2 id="listTitle"></h2></div>
+      <ul class="list" id="list"></ul>
+    </section>
+  </article>
 
   <footer>
     <button class="link" id="exportBtn">백업 내보내기</button>
@@ -173,6 +255,7 @@ let selected = todayKey();
 let view = parseKey(selected); view.setDate(1);
 let picked = null;
 let editing = false;
+let listOpen = false;
 
 function toast(msg){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
@@ -188,28 +271,62 @@ function moodTile(emoji, label, cls){
 }
 
 // ---------- 감정 선택 / 편집 ----------
-function renderMoods(){
-  const box = $('moods'); box.innerHTML = '';
+const PER_PAGE = 8;
+function renderMoods(focusPicked = false){
+  const box = $('moods');
+  const prevScroll = box.scrollLeft;
+  const tiles = [];
   moods.filter(m => editing || !m.hidden || m.id === picked).forEach(m => {
     const b = moodTile(m.e, m.l, editing ? (m.hidden ? 'hid' : '') : (m.id === picked ? 'on' : ''));
     if (editing) {
       b.title = m.hidden ? '눌러서 다시 보이기' : '눌러서 숨기기';
       b.onclick = () => toggleHidden(m);
     } else {
-      b.onclick = () => { picked = m.id; renderMoods(); updateSaveBtn(); $('text').focus(); };
+      b.dataset.id = m.id;
+      b.onclick = () => {
+        picked = m.id;
+        box.querySelectorAll('.mood.on').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        updateSaveBtn(); $('text').focus();
+      };
     }
-    box.appendChild(b);
+    tiles.push(b);
   });
   if (!editing) {
     const add = moodTile('+', '추가', 'add');
     add.title = '내 감정 이모지 추가';
     add.onclick = openAdd;
-    box.appendChild(add);
+    tiles.push(add);
   }
+  // 8개씩 한 장으로 묶어서 옆으로 넘기기
+  box.innerHTML = '';
+  for (let i = 0; i < tiles.length; i += PER_PAGE) {
+    const pg = document.createElement('div'); pg.className = 'mpage';
+    pg.append(...tiles.slice(i, i + PER_PAGE));
+    box.appendChild(pg);
+  }
+  const pages = box.children.length;
+  const dots = $('moodDots'); dots.innerHTML = '';
+  dots.hidden = pages < 2;
+  for (let i = 0; i < pages; i++) {
+    const d = document.createElement('button');
+    d.type = 'button'; d.setAttribute('aria-label', `${i+1}번째 장`);
+    d.onclick = () => box.scrollTo({left: i * box.clientWidth, behavior: 'smooth'});
+    dots.appendChild(d);
+  }
+  const target = focusPicked ? Math.max(0, tiles.findIndex(t => t.dataset.id === picked)) : -1;
+  box.scrollLeft = target >= 0 ? Math.floor(target / PER_PAGE) * box.clientWidth : prevScroll;
+  updateDots();
   $('editMoods').textContent = editing ? '편집 완료' : '감정 편집';
   $('editHint').hidden = !editing;
   $('writeRow').hidden = $('writeMeta').hidden = editing;
 }
+function updateDots(){
+  const box = $('moods');
+  const cur = Math.round(box.scrollLeft / (box.clientWidth || 1));
+  [...$('moodDots').children].forEach((d, i) => d.classList.toggle('on', i === cur));
+}
+$('moods').addEventListener('scroll', updateDots, {passive: true});
 function toggleHidden(m){
   if (!m.hidden && moods.filter(x => !x.hidden).length <= 1) { toast('감정은 하나 이상 있어야 해요'); return; }
   m.hidden = !m.hidden; persistMoods(); renderMoods();
@@ -284,7 +401,7 @@ function addMood(){
   else { m = {id: 'c' + Date.now().toString(36), e, l: label, c: nextColor(), custom: true}; moods.push(m); }
   persistMoods();
   picked = m.id;
-  closeAdd(); renderMoods(); updateSaveBtn();
+  closeAdd(); renderMoods(true); updateSaveBtn();
   toast(`${e} ${label} 추가했어요`);
   $('text').focus();
 }
@@ -301,7 +418,7 @@ function updateSaveBtn(){
   const entry = data[selected];
   const changed = !entry || entry.mood !== picked || entry.text !== $('text').value.trim();
   $('saveBtn').disabled = !picked || !changed;
-  $('saveBtn').textContent = entry ? '수정' : '저장';
+  $('saveBtn').textContent = entry ? '고치기' : '기록';
   $('count').textContent = `${$('text').value.length}/80`;
 }
 function renderEditor(){
@@ -311,7 +428,7 @@ function renderEditor(){
   const entry = data[selected];
   picked = entry ? entry.mood : null;
   $('text').value = entry ? entry.text : '';
-  renderMoods(); updateSaveBtn();
+  renderMoods(true); updateSaveBtn();
   const st = $('status'); st.innerHTML = '';
   if (entry) {
     const t = new Date(entry.updated);
@@ -367,8 +484,8 @@ function renderCalendar(){
     cal.appendChild(b);
   }
 }
-$('prevM').onclick = () => { view.setMonth(view.getMonth() - 1); renderView(); };
-$('nextM').onclick = () => { view.setMonth(view.getMonth() + 1); renderView(); };
+$('prevM').onclick = () => { view.setMonth(view.getMonth() - 1); listOpen = false; renderView(); };
+$('nextM').onclick = () => { view.setMonth(view.getMonth() + 1); listOpen = false; renderView(); };
 
 // ---------- 통계 ----------
 function monthKeys(){
@@ -391,36 +508,51 @@ function renderStats(){
   keys.forEach(k => { const id = data[k].mood; counts[id] = (counts[id] || 0) + 1; });
   const bar = $('bar'), legend = $('legend');
   bar.innerHTML = ''; legend.innerHTML = '';
-  moods.filter(m => counts[m.id]).sort((a,b) => counts[b.id] - counts[a.id]).forEach(m => {
+  const used = moods.filter(m => counts[m.id]).sort((a,b) => counts[b.id] - counts[a.id]);
+  used.forEach((m, i) => {
     const s = document.createElement('div');
     s.style.flex = counts[m.id];
     s.style.background = isHex(m.c) ? m.c : '#adb5bd';
     s.title = `${m.l} ${counts[m.id]}일`;
     bar.appendChild(s);
+    if (i >= 4) return; // 많이 쓴 감정 4개만 적고 나머지는 묶기
     const l = document.createElement('span');
-    l.textContent = `${m.e} ${m.l} ${counts[m.id]}`;
+    l.textContent = `${m.e} ${m.l} ${counts[m.id]}일`;
     legend.appendChild(l);
   });
+  if (used.length > 4) {
+    const l = document.createElement('span'); l.style.opacity = '.7';
+    l.textContent = `그 외 ${used.length - 4}가지`;
+    legend.appendChild(l);
+  }
   if (!keys.length) legend.textContent = '이번 달 기록이 쌓이면 감정 분포가 보여요';
 }
 
 // ---------- 목록 ----------
 function renderList(){
-  $('listTitle').textContent = `${view.getMonth()+1}월의 한 줄`;
+  $('listTitle').textContent = `${view.getMonth()+1}월에 남긴 한 줄들`;
   const ul = $('list'); ul.innerHTML = '';
   const keys = monthKeys();
   if (!keys.length) { ul.innerHTML = '<li class="none">아직 기록이 없어요</li>'; return; }
-  keys.forEach(k => {
+  const SHOW = 5;
+  (listOpen ? keys : keys.slice(0, SHOW)).forEach(k => {
     const e = data[k];
     const li = document.createElement('li');
     const d = document.createElement('span'); d.className = 'd'; d.textContent = fmtDay(k).replace(/^\d+월 /, '');
-    const em = document.createElement('span'); em.textContent = emojiOf(e.mood);
+    const em = document.createElement('span'); em.className = 'em'; em.textContent = emojiOf(e.mood);
     const t = document.createElement('span'); t.className = 't'; t.textContent = e.text || '(한 줄 없음)';
     if (!e.text) t.style.color = 'var(--muted)';
     li.append(d, em, t);
     li.onclick = () => select(k);
     ul.appendChild(li);
   });
+  if (keys.length > SHOW) {
+    const li = document.createElement('li'); li.className = 'more';
+    const b = document.createElement('button'); b.className = 'link';
+    b.textContent = listOpen ? '접기' : `${keys.length - SHOW}개 더 보기`;
+    b.onclick = () => { listOpen = !listOpen; renderList(); };
+    li.appendChild(b); ul.appendChild(li);
+  }
 }
 
 // ---------- 백업 ----------
@@ -457,7 +589,7 @@ $('importFile').onchange = async e => {
 function renderView(){ renderCalendar(); renderStats(); renderList(); }
 function renderAll(){ renderEditor(); renderView(); }
 
-$('todayLabel').textContent = `${new Date().getFullYear()}년 ${fmtDay(todayKey())}`;
+{ const d = new Date(); $('todayLabel').textContent = `${d.getMonth()+1}월 ${d.getDate()}일 ${WD[d.getDay()]}요일`; }
 renderAll();
 </script>
 </body>
