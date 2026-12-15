@@ -32,3 +32,8 @@ create policy "본인 감정 목록만" on public.user_moods
   for all to authenticated
   using ((select auth.uid()) = user_id)
   with check ((select auth.uid()) = user_id);
+
+-- 앱(로그인한 사용자)이 이 표에 접근할 수 있게 허용. 어떤 행을 볼 수 있는지는 위의 보안 규칙(RLS)이 정해요.
+-- 로그인하지 않은 접근(anon)은 막아 둬요.
+grant select, insert, update, delete on public.entries, public.user_moods to authenticated;
+revoke all on public.entries, public.user_moods from anon;
