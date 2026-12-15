@@ -108,6 +108,18 @@ input[type=text]:focus{background:var(--card);border-color:color-mix(in srgb,var
 .legend span{--mc:#b8b8c8;background:color-mix(in srgb,var(--mc) 18%,var(--tint));color:color-mix(in srgb,var(--mc) 55%,var(--text));padding:4px 10px;border-radius:999px}
 .legend span.etc{background:var(--fill);color:var(--muted)}
 
+.acc-desc{font-size:13px;color:var(--sub);margin:-6px 0 14px}
+.kakao{width:100%;height:50px;border:0;border-radius:16px;background:#fee500;color:rgba(0,0,0,.85);font-size:15px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;transition:transform .12s,filter .15s}
+.kakao:hover{filter:brightness(.97)}
+.kakao:active{transform:scale(.97)}
+.kakao svg{width:20px;height:20px}
+#loggedIn{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.me{display:flex;align-items:center;gap:12px;min-width:0}
+.me div{min-width:0}
+.avatar{width:46px;height:46px;flex-shrink:0;border-radius:50%;background:var(--grad) center/cover no-repeat;color:#fff;display:grid;place-items:center;font-weight:800;font-size:18px}
+.me b{display:block;font-size:15px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.me small{font-size:12px;color:var(--muted);font-weight:600}
 footer{display:flex;justify-content:center;gap:16px}
 footer .link{font-size:13px}
 
@@ -165,7 +177,7 @@ footer .link{font-size:13px}
 @media (max-width:899px){
   .app{grid-template-columns:minmax(0,1fr);padding:16px 12px 32px;gap:14px}
   .side{display:contents}
-  .brand{order:0}.write{order:1}.cal-card{order:2}.summary{order:3}footer{order:4}
+  .brand{order:0}.write{order:1}.cal-card{order:2}.summary{order:3}.account{order:4}footer{order:5}
   .card{border-radius:26px}
   .cal-head{padding:20px 12px 12px 20px;gap:6px}
   .cal-head h2{font-size:20px}
@@ -221,6 +233,21 @@ footer .link{font-size:13px}
       <div class="legend" id="legend"></div>
     </section>
 
+    <section class="card account" id="account" hidden>
+      <div id="loggedOut">
+        <p class="card-title">기록을 계정에 보관하세요</p>
+        <p class="acc-desc">로그인하면 폰을 바꾸거나 다른 기기에서 열어도 기록이 그대로 남아요.</p>
+        <button class="kakao" id="kakaoLogin">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3.2C6.6 3.2 2.2 6.6 2.2 10.9c0 2.7 1.8 5.1 4.6 6.5l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.4 0 .9.1 1.3.1 5.4 0 9.8-3.4 9.8-7.8S17.4 3.2 12 3.2z"/></svg>
+          카카오로 시작하기
+        </button>
+      </div>
+      <div id="loggedIn" hidden>
+        <div class="me"><span class="avatar" id="avatar"></span><div><b id="nickname"></b><small id="syncStatus"></small></div></div>
+        <button class="link" id="logoutBtn">로그아웃</button>
+      </div>
+    </section>
+
     <footer>
       <button class="link" id="exportBtn">백업 내보내기</button>
       <button class="link" id="importBtn">백업 가져오기</button>
@@ -249,6 +276,8 @@ footer .link{font-size:13px}
 </div>
 <div class="toast" id="toast"></div>
 
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const DEFAULT_MOODS = [
   {id:'great',  e:'😄', l:'최고',   c:'#ffb547'},
@@ -280,7 +309,7 @@ function loadMoods(){
   try { const m = JSON.parse(localStorage.getItem(MKEY)); if (Array.isArray(m) && m.length) return m; } catch {}
   return DEFAULT_MOODS.map(m => ({...m}));
 }
-function persistMoods(){ localStorage.setItem(MKEY, JSON.stringify(moods)); }
+function persistMoods(){ localStorage.setItem(MKEY, JSON.stringify(moods)); markMoods(); }
 
 let data = load();
 let moods = loadMoods();
@@ -473,7 +502,7 @@ function renderEditor(){
     del.className = 'link'; del.textContent = '삭제';
     del.onclick = () => {
       if (!confirm(`${fmtDay(selected)} 기록을 삭제할까요?`)) return;
-      delete data[selected]; persist(); renderAll(); toast('삭제했어요');
+      delete data[selected]; persist(); markDay(selected); renderAll(); toast('삭제했어요');
     };
     st.appendChild(del);
   }
@@ -481,7 +510,7 @@ function renderEditor(){
 function save(){
   if ($('saveBtn').disabled) return;
   data[selected] = { mood: picked, text: $('text').value.trim(), updated: Date.now() };
-  persist(); renderAll(); toast(`${emojiOf(picked)} 저장했어요`);
+  persist(); markDay(selected); renderAll(); toast(`${emojiOf(picked)} 저장했어요`);
 }
 $('saveBtn').onclick = save;
 $('text').addEventListener('input', updateSaveBtn);
@@ -633,9 +662,158 @@ $('importFile').onchange = async e => {
     if (!confirm(`${valid.length}개의 기록을 가져올까요?\n같은 날짜의 기록은 백업 내용으로 바뀝니다.`)) return;
     newMoods.forEach(m => moods.push({id: m.id, e: m.e, l: m.l, c: isHex(m.c) ? m.c : nextColor(), custom: true, hidden: !!m.hidden}));
     valid.forEach(([k, v]) => data[k] = { mood: v.mood, text: v.text || '', updated: v.updated || Date.now() });
-    persistMoods(); persist(); renderAll(); toast(`${valid.length}개 가져왔어요`);
+    persistMoods(); persist(); valid.forEach(([k]) => markDay(k)); renderAll(); toast(`${valid.length}개 가져왔어요`);
   } catch { alert('올바른 백업 파일이 아니에요.'); }
 };
+
+// ---------- 계정 / 동기화 ----------
+// 기기(localStorage)에 먼저 저장하고, 로그인해 있으면 Supabase로 올려요.
+const PKEY = 'one-line-mood-diary-pending';   // 아직 서버에 못 올린 날짜들
+const OKEY = 'one-line-mood-diary-owner';     // 이 기기 기록의 주인(계정 id)
+const cfg = window.GIBUN_CONFIG || {};
+let sb = null, user = null, syncing = false, lastSync = 0, flushTimer;
+try {
+  if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+} catch (e) { console.warn('Supabase 연결 설정 오류', e); }
+
+const emptyPending = () => ({days: [], moods: false});
+function loadPending(){ try { return JSON.parse(localStorage.getItem(PKEY)) || emptyPending(); } catch { return emptyPending(); } }
+function savePending(p){ localStorage.setItem(PKEY, JSON.stringify(p)); }
+function hasPending(){ const p = loadPending(); return p.days.length > 0 || p.moods; }
+function markDay(k){ if (!user) return; const p = loadPending(); if (!p.days.includes(k)) p.days.push(k); savePending(p); flushSoon(); }
+function markMoods(){ if (!user) return; const p = loadPending(); p.moods = true; savePending(p); flushSoon(); }
+function flushSoon(){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400); }
+
+function setSync(state){
+  $('syncStatus').textContent = {ok: '☁️ 계정에 저장됨', busy: '올리는 중…', offline: '⚠️ 연결되면 다시 올릴게요'}[state] || '';
+}
+const rowOf = k => ({user_id: user.id, day: k, mood: data[k].mood, text: data[k].text || '', updated_at: new Date(data[k].updated || Date.now()).toISOString()});
+
+// 바뀐 기록만 서버에 올리기
+async function flush(){
+  if (!sb || !user || syncing) return;
+  const p = loadPending();
+  if (!p.days.length && !p.moods) { setSync('ok'); return; }
+  syncing = true; setSync('busy');
+  savePending(emptyPending()); // 올리는 동안 생긴 변경은 새로 쌓이게
+  let ok = false;
+  try {
+    const ups = p.days.filter(k => data[k]).map(rowOf);
+    if (ups.length) { const {error} = await sb.from('entries').upsert(ups); if (error) throw error; }
+    for (const k of p.days.filter(k => !data[k])) {
+      const {error} = await sb.from('entries').delete().eq('day', k); if (error) throw error;
+    }
+    if (p.moods) {
+      const {error} = await sb.from('user_moods').upsert({user_id: user.id, moods, updated_at: new Date().toISOString()});
+      if (error) throw error;
+    }
+    ok = true; setSync('ok');
+  } catch (e) {
+    const cur = loadPending();
+    p.days.forEach(k => { if (!cur.days.includes(k)) cur.days.push(k); });
+    cur.moods = cur.moods || p.moods;
+    savePending(cur);
+    setSync('offline'); console.warn('동기화 실패', e);
+  } finally {
+    syncing = false;
+    if (ok && hasPending()) flushSoon();
+  }
+}
+
+// 로그인했을 때: 서버 기록과 이 기기 기록을 합치기 (날짜마다 더 최근에 고친 쪽이 이김)
+async function syncAll(){
+  if (!sb || !user || syncing) return;
+  syncing = true; setSync('busy'); lastSync = Date.now();
+  try {
+    const owner = localStorage.getItem(OKEY);
+    if (owner && owner !== user.id) { // 다른 계정의 기록이 남아 있으면 섞지 않기
+      data = {}; moods = DEFAULT_MOODS.map(m => ({...m})); savePending(emptyPending());
+    }
+    const remote = [];
+    for (let from = 0; ; from += 1000) {
+      const {data: rows, error} = await sb.from('entries').select('day,mood,text,updated_at').order('day').range(from, from + 999);
+      if (error) throw error;
+      remote.push(...rows);
+      if (rows.length < 1000) break;
+    }
+    const {data: mrow, error: merr} = await sb.from('user_moods').select('moods').maybeSingle();
+    if (merr) throw merr;
+
+    const remoteMoods = Array.isArray(mrow?.moods) ? mrow.moods.filter(m => m && typeof m.id === 'string' && typeof m.e === 'string') : null;
+    if (remoteMoods) {
+      const merged = remoteMoods.map(m => ({...m}));
+      moods.forEach(m => { if (!merged.some(x => x.id === m.id)) merged.push(m); });
+      moods = merged;
+    }
+    const remoteMap = {};
+    remote.forEach(r => { remoteMap[r.day] = r; });
+    for (const [k, r] of Object.entries(remoteMap)) {
+      const t = Date.parse(r.updated_at);
+      if (!data[k] || (data[k].updated || 0) < t) data[k] = {mood: r.mood, text: r.text || '', updated: t};
+    }
+    const p = loadPending();
+    Object.keys(data).forEach(k => {
+      const r = remoteMap[k];
+      if ((!r || (data[k].updated || 0) > Date.parse(r.updated_at)) && !p.days.includes(k)) p.days.push(k);
+    });
+    if (!remoteMoods || JSON.stringify(moods) !== JSON.stringify(remoteMoods)) p.moods = true;
+    savePending(p);
+    localStorage.setItem(OKEY, user.id);
+    localStorage.setItem(KEY, JSON.stringify(data));
+    localStorage.setItem(MKEY, JSON.stringify(moods));
+    if (!editing) renderAll();
+  } catch (e) {
+    setSync('offline'); console.warn('불러오기 실패', e);
+    syncing = false; return;
+  }
+  syncing = false;
+  await flush();
+}
+
+function setUser(u){
+  user = u || null;
+  $('account').hidden = !sb;
+  $('loggedOut').hidden = !!user;
+  $('loggedIn').hidden = !user;
+  if (!user) return;
+  const meta = user.user_metadata || {};
+  const name = meta.name || meta.full_name || meta.nickname || meta.preferred_username || '나';
+  $('nickname').textContent = name;
+  const av = $('avatar');
+  const pic = String(meta.avatar_url || meta.picture || '').replace(/^http:/, 'https:');
+  av.textContent = pic.startsWith('https://') ? '' : name.slice(0, 1);
+  av.style.backgroundImage = pic.startsWith('https://') ? `url(${JSON.stringify(pic)})` : '';
+}
+
+if (sb) {
+  setUser(null);
+  sb.auth.onAuthStateChange((event, session) => {
+    const prev = user?.id;
+    setUser(session?.user);
+    if (user && user.id !== prev) setTimeout(syncAll, 0); // 콜백 안에서 바로 요청하지 않기 (Supabase 권장)
+  });
+  $('kakaoLogin').onclick = async () => {
+    const {error} = await sb.auth.signInWithOAuth({
+      provider: 'kakao',
+      options: {redirectTo: location.origin + location.pathname, scopes: 'profile_nickname profile_image'},
+    });
+    if (error) { toast('로그인을 시작하지 못했어요'); console.warn(error); }
+  };
+  $('logoutBtn').onclick = async () => {
+    if (!confirm('로그아웃할까요?\n이 기기에 있는 기록은 지워지고, 계정에는 그대로 남아 있어요.')) return;
+    await flush();
+    if (hasPending() && !confirm('아직 계정에 올리지 못한 기록이 있어요.\n로그아웃하면 이 기록은 사라져요. 그래도 할까요?')) return;
+    await sb.auth.signOut();
+    [KEY, MKEY, PKEY, OKEY].forEach(k => localStorage.removeItem(k));
+    data = {}; moods = DEFAULT_MOODS.map(m => ({...m}));
+    selected = todayKey(); view = parseKey(selected); view.setDate(1);
+    renderAll(); toast('로그아웃했어요');
+  };
+  window.addEventListener('online', flushSoon);
+  document.addEventListener('visibilitychange', () => { // 다른 기기에서 쓴 기록 가져오기
+    if (document.visibilityState === 'visible' && user && Date.now() - lastSync > 60000) syncAll();
+  });
+}
 
 // ---------- 전체 그리기 ----------
 function renderView(){ renderCalendar(); renderStats(); renderList(); }
