@@ -104,6 +104,21 @@ input[type=text]:focus{background:var(--card);border-color:color-mix(in srgb,var
 .primary:not(:disabled):active{transform:scale(.96)}
 .primary:disabled{opacity:.35;cursor:default;box-shadow:none}
 .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--muted);margin-top:8px;min-height:20px;padding:0 6px}
+.compose{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease,opacity .25s ease}
+.compose-in{min-height:0;overflow:hidden;margin:-6px -4px;padding:6px 4px}
+.compose.closed{grid-template-rows:0fr;opacity:0;pointer-events:none}
+.done{animation:doneIn .4s ease-out}
+.done-card{--mc:#b8b8c8;display:flex;gap:16px;align-items:center;padding:18px;border-radius:24px;
+  background:color-mix(in srgb,var(--mc) 16%,var(--tint));border:2px solid color-mix(in srgb,var(--mc) 45%,transparent)}
+.done-mood{flex-shrink:0;width:76px;height:76px;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  background:color-mix(in srgb,var(--mc) 32%,var(--tint));box-shadow:0 8px 18px -10px var(--mc)}
+.done-mood span{font-size:34px;line-height:1.1;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 3px 4px rgba(60,40,120,.15))}
+.done-mood em{font-style:normal;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--mc) 55%,var(--text));max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.done-text{margin:0;font-size:16px;line-height:1.55;font-weight:500;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+.done-text.empty{color:var(--muted);font-weight:400}
+.done .meta{margin-top:10px}
+.done-acts{display:flex;gap:14px}
+@keyframes doneIn{from{opacity:0;transform:translateY(6px) scale(.98)}to{opacity:1;transform:none}}
 .meta .link{font-size:13px;text-decoration:underline;text-underline-offset:2px}
 
 /* ---------- 요약 ---------- */
@@ -244,6 +259,10 @@ footer .link{font-size:13px}
   .nav button{width:34px;height:34px}
   .mpage{grid-template-rows:repeat(2,78px);gap:8px}
   .mood span{font-size:28px}
+  .done-card{gap:12px;padding:14px}
+  .done-mood{width:64px;height:64px;border-radius:18px}
+  .done-mood span{font-size:28px}
+  .done-text{font-size:15px}
   .mood em{font-size:12px}
   .cal{gap:3px;padding:0 8px}
   .day{aspect-ratio:1/1.3;padding:3px 1px}
@@ -267,6 +286,14 @@ footer .link{font-size:13px}
         <h2 id="editorTitle"></h2>
         <span class="links"><button class="link" id="goToday" hidden>오늘로</button><button class="link" id="editMoods">감정 편집</button></span>
       </div>
+      <div class="done" id="doneView" hidden>
+        <div class="done-card" id="doneCard">
+          <div class="done-mood"><span id="doneEmoji"></span><em id="doneLabel"></em></div>
+          <p class="done-text" id="doneText"></p>
+        </div>
+        <div class="meta"><span id="doneTime"></span><span class="done-acts"><button class="link" id="doneEdit">수정</button><button class="link" id="doneDel">삭제</button></span></div>
+      </div>
+      <div class="compose" id="compose"><div class="compose-in">
       <div class="moods" id="moods"></div>
       <div class="dots" id="moodDots" hidden></div>
       <p class="hint" id="editHint" hidden>숨길 감정을 눌러 주세요. 흐리게 보이는 감정은 다시 누르면 돌아와요. 숨겨도 지난 기록은 그대로 남아요.</p>
@@ -284,6 +311,7 @@ footer .link{font-size:13px}
         <button class="primary" id="saveBtn" disabled>저장</button>
       </div>
       <div class="meta" id="writeMeta"><span id="status"></span><span id="count">0/80</span></div>
+      </div></div>
     </section>
 
     <section class="card summary">
@@ -383,6 +411,7 @@ let selected = todayKey();
 let view = parseKey(selected); view.setDate(1);
 let picked = null;
 let editing = false;
+let writing = false;   // 저장된 날을 다시 고치는 중인지
 let listOpen = false;
 
 function toast(msg, ms = 1600){
@@ -469,7 +498,7 @@ $('editMoods').onclick = () => {
   }
   editing = !editing;
   closeAdd();
-  renderMoods();
+  renderMoods(); renderDone();
 };
 
 const PICKS = [
@@ -552,28 +581,49 @@ function updateSaveBtn(){
 }
 function renderEditor(){
   const isToday = selected === todayKey();
-  $('editorTitle').textContent = isToday ? '오늘 하루는 어땠나요?' : `${fmtDay(selected)}의 기록`;
+  const saved = !!data[selected] && !writing;
+  $('editorTitle').textContent = isToday ? (saved ? '오늘의 기분 조각' : '오늘 하루는 어땠나요?') : `${fmtDay(selected)}의 기록`;
   $('goToday').hidden = isToday;
   const entry = data[selected];
   picked = entry ? entry.mood : null;
   $('text').value = entry ? entry.text : '';
   renderMoods(true); updateSaveBtn();
   const st = $('status'); st.innerHTML = '';
-  if (entry) {
-    const t = new Date(entry.updated);
-    st.append(`저장됨 · ${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}  `);
-    const del = document.createElement('button');
-    del.className = 'link'; del.textContent = '삭제';
-    del.onclick = () => {
-      if (!confirm(`${fmtDay(selected)} 기록을 삭제할까요?`)) return;
-      delete data[selected]; persist(); markDay(selected); renderAll(); toast('삭제했어요');
-    };
-    st.appendChild(del);
+  if (entry && writing) {
+    const cancel = document.createElement('button');
+    cancel.className = 'link'; cancel.textContent = '취소';
+    cancel.onclick = () => { writing = false; renderEditor(); };
+    st.appendChild(cancel);
   }
+  renderDone();
 }
+function renderDone(){
+  const entry = data[selected];
+  const show = !!entry && !writing && !editing;
+  $('doneView').hidden = !show;
+  $('compose').classList.toggle('closed', show);
+  $('compose').inert = show;
+  $('editMoods').hidden = show;
+  if (!entry) return;
+  const m = moodOf(entry.mood);
+  $('doneCard').style.setProperty('--mc', colorOf(entry.mood));
+  $('doneEmoji').textContent = emojiOf(entry.mood);
+  $('doneLabel').textContent = m ? m.l : '';
+  const tx = $('doneText');
+  tx.textContent = entry.text || '한 줄 없이 기분만 남겼어요';
+  tx.classList.toggle('empty', !entry.text);
+  const t = new Date(entry.updated);
+  $('doneTime').textContent = `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}에 남김`;
+}
+$('doneEdit').onclick = () => { writing = true; renderEditor(); setTimeout(() => $('text').focus({preventScroll: true}), 350); };
+$('doneDel').onclick = () => {
+  if (!confirm(`${fmtDay(selected)} 기록을 삭제할까요?`)) return;
+  delete data[selected]; persist(); markDay(selected); writing = false; renderAll(); toast('삭제했어요');
+};
 function save(){
   if ($('saveBtn').disabled) return;
   data[selected] = { mood: picked, text: $('text').value.trim(), updated: Date.now() };
+  writing = false; $('text').blur();
   persist(); markDay(selected); renderAll(); toast(`${emojiOf(picked)} 저장했어요`);
 }
 $('saveBtn').onclick = save;
@@ -582,6 +632,7 @@ $('text').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isCompo
 $('goToday').onclick = () => select(todayKey());
 
 function select(k){
+  if (k !== selected) writing = false;
   selected = k;
   view = parseKey(k); view.setDate(1);
   renderAll();
