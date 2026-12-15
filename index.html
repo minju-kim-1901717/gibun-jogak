@@ -6,6 +6,14 @@
 <meta name="theme-color" content="#f5f1ff" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#16141f" media="(prefers-color-scheme: dark)">
 <title>기분 조각</title>
+<meta name="description" content="하루의 기분을 이모지 하나와 한 줄로 모아 두는 감정 일기">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="기분 조각">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 :root{
@@ -34,8 +42,10 @@ button{-webkit-tap-highlight-color:transparent}
 .app{max-width:1240px;margin:0 auto;padding:28px 24px 40px;display:grid;grid-template-columns:352px minmax(0,1fr);gap:22px;align-items:start}
 .side{display:flex;flex-direction:column;gap:18px}
 .brand{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;padding:2px 6px 0;letter-spacing:-.03em}
-.brand i{width:34px;height:34px;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-style:normal;font-size:17px;
-  box-shadow:0 6px 14px -6px rgba(165,148,255,.8);transform:rotate(-6deg)}
+.brand img{width:34px;height:34px;border-radius:11px;box-shadow:0 6px 14px -6px rgba(165,148,255,.8);transform:rotate(-6deg)}
+.install{margin-left:auto;border:0;background:var(--card);color:var(--accent);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;cursor:pointer;
+  box-shadow:0 4px 12px -6px rgba(120,96,220,.5);display:flex;align-items:center;gap:4px}
+.install:active{transform:scale(.96)}
 .card{background:var(--card);border-radius:30px;box-shadow:var(--shadow)}
 .side .card{padding:24px 22px}
 .eyebrow{display:inline-block;font-size:13px;font-weight:600;color:var(--accent);background:var(--accent-soft);padding:4px 10px;border-radius:999px;margin:0 0 10px}
@@ -175,6 +185,7 @@ footer .link{font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(14px) scale(.96);background:var(--card);color:var(--text);padding:12px 22px;
   border-radius:999px;font-size:15px;font-weight:700;opacity:0;transition:.25s cubic-bezier(.3,1.4,.5,1);pointer-events:none;z-index:10;
   box-shadow:0 12px 28px -10px rgba(120,96,220,.5);border:2px solid var(--accent-soft)}
+.toast{max-width:calc(100vw - 32px);width:max-content;text-align:center;word-break:keep-all}
 .toast.show{opacity:1;transform:translateX(-50%) scale(1)}
 
 /* ---------- 달력 칸 너비에 맞추기: 좁으면 한 줄 미리보기를 숨기고 날짜를 가운데로 ---------- */
@@ -248,7 +259,7 @@ footer .link{font-size:13px}
 <body>
 <div class="app">
   <aside class="side">
-    <div class="brand"><i>✎</i>기분 조각</div>
+    <div class="brand"><img src="icons/icon-192.png" alt="">기분 조각<button class="install" id="installBtn" hidden>⬇︎ 앱 설치</button></div>
 
     <section class="card write">
       <p class="eyebrow" id="todayLabel"></p>
@@ -374,9 +385,9 @@ let picked = null;
 let editing = false;
 let listOpen = false;
 
-function toast(msg){
+function toast(msg, ms = 1600){
   const t = $('toast'); t.textContent = msg; t.classList.add('show');
-  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), 1600);
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => t.classList.remove('show'), ms);
 }
 function moodTile(emoji, label, cls, color){
   const b = document.createElement('button');
@@ -888,6 +899,37 @@ if (sb) {
     if (e.key === 'ArrowLeft') $('prevM').click();
     if (e.key === 'ArrowRight' && !$('nextM').disabled) $('nextM').click();
   });
+})();
+
+// ---------- 앱 설치 (PWA) ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('서비스 워커 등록 실패', e)));
+}
+(() => {
+  const ua = navigator.userAgent;
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const ios = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const kakaoInApp = /KAKAOTALK/i.test(ua);
+  let deferred = null;
+  const btn = $('installBtn');
+  if (standalone) return; // 이미 설치된 앱으로 열었으면 버튼 숨김
+  if (ios || kakaoInApp) btn.hidden = false;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; btn.hidden = false; });
+  window.addEventListener('appinstalled', () => { btn.hidden = true; deferred = null; toast('홈 화면에 설치했어요 🎉'); });
+  btn.onclick = async () => {
+    if (kakaoInApp) { // 카카오톡 안의 브라우저에서는 설치가 안 돼서 기본 브라우저로 열기
+      location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
+      return;
+    }
+    if (deferred) {
+      deferred.prompt();
+      const {outcome} = await deferred.userChoice;
+      deferred = null;
+      if (outcome === 'accepted') btn.hidden = true;
+      return;
+    }
+    if (ios) toast('Safari 아래쪽 공유 버튼 → "홈 화면에 추가"를 눌러 주세요', 5000);
+  };
 })();
 
 // ---------- 전체 그리기 ----------
