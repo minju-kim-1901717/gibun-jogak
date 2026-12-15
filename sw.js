@@ -1,6 +1,6 @@
 // 기분 조각 서비스 워커: 인터넷이 없어도 앱이 열리게 화면 파일을 저장해 둬요.
 // 화면 파일을 바꿔 배포할 때는 VERSION 숫자를 올려 주세요.
-const VERSION = 'v3';
+const VERSION = 'v4';
 const SHELL = `gibun-shell-${VERSION}`;
 const RUNTIME = 'gibun-runtime';
 const SHELL_FILES = [
@@ -9,7 +9,10 @@ const SHELL_FILES = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SHELL).then(c => c.addAll(SHELL_FILES)).then(() => self.skipWaiting()));
+  // 브라우저가 잠깐 들고 있는 옛 파일 말고 서버의 최신 파일로 저장
+  e.waitUntil(caches.open(SHELL)
+    .then(c => c.addAll(SHELL_FILES.map(u => new Request(u, {cache: 'reload'}))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -46,7 +49,8 @@ async function networkFirst(req) {
   const key = req.mode === 'navigate' ? './' : req;
   try {
     const res = await Promise.race([
-      fetch(req),
+      // GitHub Pages는 브라우저에 10분간 옛 파일을 두게 해서, 서버에 꼭 다시 확인하도록 no-cache
+      fetch(req.url, {cache: 'no-cache', credentials: 'same-origin'}),
       new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000)),
     ]);
     if (res.ok) cache.put(key, res.clone());
