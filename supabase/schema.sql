@@ -37,3 +37,18 @@ create policy "본인 감정 목록만" on public.user_moods
 -- 로그인하지 않은 접근(anon)은 막아 둬요.
 grant select, insert, update, delete on public.entries, public.user_moods to authenticated;
 revoke all on public.entries, public.user_moods from anon;
+
+-- (2차) 지운 기록도 다른 기기에 알리기: 행을 바로 없애지 않고 '지움' 표시를 남겨요.
+alter table public.entries add column if not exists deleted boolean not null default false;
+
+-- (2차) 계정 탈퇴: 로그인한 본인 계정만 지울 수 있어요. 기록은 on delete cascade로 함께 지워져요.
+create or replace function public.delete_my_account()
+returns void
+language sql
+security definer
+set search_path = ''
+as $$
+  delete from auth.users where id = auth.uid();
+$$;
+revoke all on function public.delete_my_account() from public, anon;
+grant execute on function public.delete_my_account() to authenticated;
