@@ -1,7 +1,7 @@
-// Supabase 프로젝트의 Project Settings > API 화면에서 복사해 넣으세요.
-// anon(public) 키는 웹페이지에 공개돼도 되는 키예요. 데이터는 schema.sql의 보안 규칙(RLS)으로 보호돼요.
-// 비워 두면 로그인 없이 이 기기에만 저장하는 모드로 동작해요.
+// Supabase 연결 정보. 비워 두면 로그인 없이 이 기기에만 저장돼요.
+// publishable(anon) 키는 공개돼도 괜찮아요. 데이터는 RLS(본인 기록만)로 보호돼요.
+// ⚠️ secret / service_role 키는 절대 여기에 넣지 마세요.
 window.GIBUN_CONFIG = {
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://uqqjarhjlfyqfzkcovbu.supabase.co',
+  supabaseAnonKey: 'sb_publishable_ZOj9-D6Ms0lSjHMtEJIwkg_u_DxpRq8'
 };
