@@ -27,8 +27,15 @@ header p{margin:2px 0 0;color:var(--muted);font-size:14px}
 .mood.add span{font-size:24px;color:var(--muted)}
 .hint{font-size:12px;color:var(--muted);margin:10px 0 0}
 .addform{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg)}
-.addform .row{margin-top:0}
-.addform input.emoji{flex:0 0 56px;text-align:center;font-size:22px;padding:4px}
+.picker{max-height:220px;overflow-y:auto;margin:-4px;padding:4px}
+.picker h3{font-size:12px;color:var(--muted);margin:10px 0 4px;font-weight:600}
+.picker h3:first-child{margin-top:0}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:4px}
+.pick{font-size:24px;aspect-ratio:1;border:2px solid transparent;border-radius:10px;background:none;cursor:pointer;padding:0;line-height:1}
+.pick:hover{background:var(--card)}
+.pick.on{border-color:var(--accent);background:var(--accent-soft)}
+.pick:disabled{opacity:.2;cursor:default;background:none}
+.chosen{flex:0 0 44px;font-size:26px;display:flex;align-items:center;justify-content:center;border-radius:10px;background:var(--card);border:1px solid var(--line)}
 .row{display:flex;gap:8px;margin-top:12px}
 input[type=text]{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--text)}
 .addform input[type=text]{background:var(--card)}
@@ -61,7 +68,6 @@ input[type=text]:focus{outline:2px solid var(--accent);border-color:transparent}
 .list .t{flex:1;word-break:break-all}
 .list .none{color:var(--muted);cursor:default;justify-content:center}
 footer{display:flex;justify-content:center;gap:16px}
-@media (pointer:coarse){.kbd-hint{visibility:hidden}}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:8px 16px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
 .toast.show{opacity:1;transform:translateX(-50%)}
 </style>
@@ -81,12 +87,13 @@ footer{display:flex;justify-content:center;gap:16px}
     <div class="moods" id="moods"></div>
     <p class="hint" id="editHint" hidden>숨길 감정을 눌러 주세요. 흐리게 보이는 감정은 다시 누르면 돌아와요. 숨겨도 지난 기록은 그대로 남아요.</p>
     <div class="addform" id="addForm" hidden>
+      <div class="picker" id="picker"></div>
       <div class="row">
-        <input type="text" class="emoji" id="newEmoji" placeholder="✨" maxlength="16" aria-label="이모지">
-        <input type="text" id="newLabel" placeholder="이름 (예: 설렘)" maxlength="6" aria-label="감정 이름">
-        <button class="primary" id="addOk">추가</button>
+        <span class="chosen" id="chosen"></span>
+        <input type="text" id="newLabel" placeholder="이모지를 골라 주세요" maxlength="6" aria-label="감정 이름">
+        <button class="primary" id="addOk" disabled>추가</button>
       </div>
-      <div class="meta"><span class="kbd-hint">이모지 입력: Mac ⌃⌘Space · Windows ⊞+.</span><span></span><button class="link" id="addCancel">취소</button></div>
+      <div class="meta"><span>이름은 바꿀 수 있어요</span><button class="link" id="addCancel">취소</button></div>
     </div>
     <div class="row" id="writeRow">
       <input type="text" id="text" maxlength="80" placeholder="오늘을 한 줄로 남겨 보세요" autocomplete="off">
@@ -130,12 +137,12 @@ footer{display:flex;justify-content:center;gap:16px}
 const DEFAULT_MOODS = [
   {id:'great',  e:'😄', l:'최고',   c:'#f4a261'},
   {id:'good',   e:'🙂', l:'좋음',   c:'#8ac926'},
-  {id:'calm',   e:'😌', l:'평온',   c:'#4cc9f0'},
   {id:'meh',    e:'😐', l:'그저그럼', c:'#adb5bd'},
   {id:'tired',  e:'😴', l:'피곤',   c:'#9d8df1'},
   {id:'sad',    e:'😢', l:'슬픔',   c:'#4361ee'},
   {id:'anxious',e:'😰', l:'불안',   c:'#f72585'},
   {id:'angry',  e:'😠', l:'화남',   c:'#e63946'},
+  {id:'calm',   e:'😌', l:'평온',   c:'#4cc9f0', hidden:true},
 ];
 const PALETTE = ['#2a9d8f','#e9c46a','#ff8fab','#6d597a','#f77f00','#90be6d','#577590','#b5838d','#43aa8b','#c9184a'];
 const KEY = 'one-line-mood-diary';
@@ -219,23 +226,59 @@ $('editMoods').onclick = () => {
   renderMoods();
 };
 
+const PICKS = [
+  ['표정', [['🥰','설렘'],['😍','반함'],['🤩','신남'],['😆','즐거움'],['😊','뿌듯'],['🥹','감동'],['😇','감사'],['😎','자신감'],
+           ['🤗','따뜻'],['😋','맛있음'],['😌','평온'],['😏','흐뭇'],['🤔','고민'],['😶','무념'],['🫥','공허'],['🙄','짜증'],
+           ['😒','시큰둥'],['😮‍💨','한숨'],['😩','지침'],['😫','힘듦'],['🫠','녹초'],['🥱','졸림'],['🤒','아픔'],['😵‍💫','혼란'],
+           ['🤯','멘붕'],['😳','당황'],['😱','충격'],['😨','무서움'],['😥','서운'],['😞','실망'],['🥺','울컥'],['😭','펑펑'],
+           ['😤','분함'],['🤬','폭발']]],
+  ['마음·일상', [['❤️','사랑'],['💔','상처'],['💪','의욕'],['🔥','열정'],['✨','반짝'],['🎉','축하'],['🍀','행운'],['🌈','희망'],
+           ['☀️','맑음'],['🌧️','흐림'],['⛈️','폭풍'],['🌙','고요'],['☕','여유'],['🍺','한잔'],['📚','공부'],['💼','일'],
+           ['🏃','운동'],['🎮','놀이'],['✈️','여행'],['🛌','휴식']]],
+];
+const PICK_NAME = Object.fromEntries(PICKS.flatMap(([, list]) => list));
+let newEmoji = null;
+
+function renderPicker(){
+  const box = $('picker'); box.innerHTML = '';
+  PICKS.forEach(([title, list]) => {
+    const h = document.createElement('h3'); h.textContent = title;
+    const g = document.createElement('div'); g.className = 'pgrid';
+    list.forEach(([e, name]) => {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'pick'; b.textContent = e; b.title = name;
+      const exists = moods.find(m => m.e === e && !m.hidden);
+      if (exists) { b.disabled = true; b.title = `이미 있어요 (${exists.l})`; }
+      b.onclick = () => {
+        const label = $('newLabel');
+        if (!label.value.trim() || label.value === PICK_NAME[newEmoji]) label.value = name; // 직접 바꾼 이름은 유지
+        newEmoji = e;
+        box.querySelectorAll('.pick.on').forEach(x => x.classList.remove('on'));
+        b.classList.add('on');
+        $('chosen').textContent = e;
+        $('newLabel').placeholder = '감정 이름';
+        updateAddBtn();
+      };
+      g.appendChild(b);
+    });
+    box.append(h, g);
+  });
+}
+function updateAddBtn(){ $('addOk').disabled = !newEmoji || !$('newLabel').value.trim(); }
 function openAdd(){
+  newEmoji = null;
+  $('newLabel').value = ''; $('newLabel').placeholder = '이모지를 골라 주세요';
+  $('chosen').textContent = '';
+  renderPicker(); updateAddBtn();
   $('addForm').hidden = false;
-  $('newEmoji').value = ''; $('newLabel').value = '';
-  $('newEmoji').focus();
+  $('picker').scrollTop = 0;
+  $('addForm').scrollIntoView({behavior: 'smooth', block: 'nearest'});
 }
 function closeAdd(){ $('addForm').hidden = true; }
 function addMood(){
-  const raw = $('newEmoji').value.trim();
-  const parts = [...new Intl.Segmenter('ko', {granularity: 'grapheme'}).segment(raw)].map(s => s.segment);
-  if (parts.length !== 1 || !/\p{Extended_Pictographic}/u.test(parts[0])) {
-    toast('이모지를 하나만 입력해 주세요'); $('newEmoji').focus(); return;
-  }
-  const e = parts[0];
-  const label = $('newLabel').value.trim();
-  if (!label) { toast('감정 이름을 입력해 주세요'); $('newLabel').focus(); return; }
+  if ($('addOk').disabled) return;
+  const e = newEmoji, label = $('newLabel').value.trim();
   const dup = moods.find(m => m.e === e);
-  if (dup && !dup.hidden) { toast(`${e} 은(는) 이미 있어요`); return; }
   let m = dup;
   if (dup) { dup.hidden = false; dup.l = label; }
   else { m = {id: 'c' + Date.now().toString(36), e, l: label, c: nextColor(), custom: true}; moods.push(m); }
@@ -247,10 +290,11 @@ function addMood(){
 }
 $('addOk').onclick = addMood;
 $('addCancel').onclick = closeAdd;
-['newEmoji', 'newLabel'].forEach(id => $(id).addEventListener('keydown', e => {
+$('newLabel').addEventListener('input', updateAddBtn);
+$('newLabel').addEventListener('keydown', e => {
   if (e.key === 'Enter' && !e.isComposing) addMood();
   if (e.key === 'Escape') closeAdd();
-}));
+});
 
 // ---------- 작성 영역 ----------
 function updateSaveBtn(){
