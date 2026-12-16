@@ -1,6 +1,6 @@
 // 기분 조각 서비스 워커: 인터넷이 없어도 앱이 열리게 화면 파일을 저장해 둬요.
 // 화면 파일을 바꿔 배포할 때는 VERSION 숫자를 올려 주세요.
-const VERSION = 'v11';
+const VERSION = 'v12';
 const SHELL = `gibun-shell-${VERSION}`;
 const RUNTIME = 'gibun-runtime';
 const SHELL_FILES = [

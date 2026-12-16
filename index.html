@@ -379,6 +379,24 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
 /* ---------- 리포트 ---------- */
 .report{padding:24px 28px 26px}
 .rep-tabs{display:none}
+/* 웹: 월간은 도넛과 요일 그래프를 나란히, 주간·연간은 한 줄에 */
+@media (min-width:900px){
+  .report[data-rep=month]{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;
+    grid-template-areas:"head head" "stats stats" "dist sub" "dist bars" "look look" "share share"}
+  .report[data-rep=month]>.rep-head{grid-area:head}
+  .report[data-rep=month]>.rep-stats{grid-area:stats}
+  .report[data-rep=month]>.rep-dist{grid-area:dist;margin:18px 0 0;align-self:center}
+  .report[data-rep=month]>.rep-sub{grid-area:sub;margin:18px 0 8px}
+  .report[data-rep=month]>.wbars{grid-area:bars;height:112px;gap:6px}
+  .report[data-rep=month]>.rep-look{grid-area:look}
+  .report[data-rep=month]>.rep-share{grid-area:share}
+  .rep-row{display:flex;flex-direction:column;gap:18px}
+}
+@media (min-width:1100px){
+  .rep-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:18px;align-items:stretch}
+  .rep-row .report{padding:22px 22px 24px}
+  .rep-row .weekly .week-row{gap:5px}
+}
 .rep-tabs .seg button{flex:1;padding:9px 0;font-size:15px}
 .rep-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .rep-head h2{flex:1}
@@ -531,6 +549,23 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
   .donut{width:116px;height:116px}
   .donut-in{inset:20px}
   .wbars{gap:7px}
+  /* 월간 리포트를 한 화면 안팎으로 (주간·연간과 비슷한 높이) */
+  .report[data-rep=month] .rep-head{margin-bottom:12px}
+  .rep-stats div{padding:9px 11px}
+  .rep-dist{margin:14px 0 2px}
+  .rep-dist{gap:12px}
+  .report[data-rep=month] .donut{width:92px;height:92px}
+  .report[data-rep=month] .donut-in{inset:15px}
+  .report[data-rep=month] .donut-in b{font-size:20px}
+  .rep-legend{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 8px}
+  .rep-legend li{font-size:12.5px;gap:5px;letter-spacing:-.02em}
+  .rep-sub{margin:14px 0 8px}
+  .wbars{height:84px}
+  .wbar i{border-radius:7px}
+  .rep-look{margin-top:14px;padding:12px 14px}
+  .rep-look p:last-child{font-size:14px}
+  .rep-share{margin-top:10px;min-height:42px;font-size:14px}
+  .rep-row{display:contents}
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
   .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 4px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
@@ -726,6 +761,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <button class="ghost rep-share" id="repShare">이 달의 조각을 이미지로 저장하기</button>
     </section>
 
+    <div class="rep-row">
     <section class="card report weekly" data-page="report" data-rep="week">
       <div class="rep-head">
         <h2 id="wkTitle">이번 주 돌아보기</h2>
@@ -752,6 +788,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <div class="mz" id="mz" role="img"></div>
       <ul class="mz-legend" id="mzLegend"></ul>
     </section>
+    </div>
   </div>
 </div>
 
@@ -2221,7 +2258,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v11'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v12'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2443,6 +2480,7 @@ $('surveyBtn').onclick = openSurvey;
 
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v12', '2026.12.16', ['휴대폰 리포트를 주간·월간·연간 탭으로 나누고 월간을 짧게', '웹에서는 주간·연간을 나란히 보여 줘요']],
   ['v11', '2026.12.16', ['베타 마무리 설문: 첫 기록 2주 뒤 앱 안에서 3분 설문을 받아요']],
   ['v10', '2026.12.16', ['베타테스트를 시작해요 — 마이에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
   ['v9', '2026.12.16', ['주간 돌아보기, 1년을 한눈에 보는 365 모자이크', '오늘 화면에 ‘지난날의 조각’', '이 달의 조각을 이미지로 저장·공유', '감정을 고를 때마다 새로운 질문']],
