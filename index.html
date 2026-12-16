@@ -182,10 +182,9 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 /* ---------- 베타·체험·업데이트 ---------- */
 .beta{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--accent-ink);background:var(--accent-soft);padding:3px 7px;border-radius:999px;transform:translateY(-1px)}
 .menu-title{margin:18px 0 4px}
-/* 마이 메뉴 접기: 휴대폰에서는 제목처럼 늘 펼쳐 두고, 웹에서는 눌러서 펼쳐요 */
-.fold-btn{display:block;width:100%;text-align:left;border:0;background:none;padding:0;margin:18px 0 4px;font:inherit;font-size:16px;font-weight:800;letter-spacing:-.03em;color:var(--text);pointer-events:none}
-.fold-btn small{display:none}
-@media (min-width:900px){
+/* MY 메뉴 접기: 휴대폰·웹 모두 눌러서 펼쳐요 */
+.fold-btn{width:100%;text-align:left;border:0;font:inherit;font-weight:800;letter-spacing:-.03em;color:var(--text)}
+@media all{
   .fold-btn{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--fill);font-size:15px;flex-wrap:wrap;row-gap:2px}
   .fold-btn::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 auto;transition:transform .2s;order:2}
   .fold-btn[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
@@ -828,7 +827,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
   <button data-go="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10.5L12 4l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5.5h-5V20H5a1 1 0 0 1-1-1z"/></svg>오늘</button>
   <button data-go="record"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>기록</button>
   <button data-go="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5a8.5 8.5 0 1 0 8.5 8.5H12z"/><path d="M15 3.8A8.5 8.5 0 0 1 20.2 9H15z"/></svg>리포트</button>
-  <button data-go="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>마이</button>
+  <button data-go="my"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>MY</button>
 </nav>
 
 <div class="sheet-wrap" id="sheet" hidden>
@@ -851,7 +850,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
     <small>로그인 없이 바로 시작할 수 있어요.</small>
     <button class="link" id="obLogin" hidden>이미 기록이 있다면 카카오로 불러오기</button>
     <button class="link" id="obDemo">기록이 쌓이면 어떻게 보이는지 먼저 둘러보기</button>
-    <p class="ob-beta" id="obBeta" hidden><b>Beta</b> 지금은 베타테스트 중이에요. 일부 기능이 바뀌거나 오류가 있을 수 있어요. 불편한 점은 마이 → ‘의견 보내기’로 알려 주세요.</p>
+    <p class="ob-beta" id="obBeta" hidden><b>Beta</b> 지금은 베타테스트 중이에요. 일부 기능이 바뀌거나 오류가 있을 수 있어요. 불편한 점은 MY → ‘의견 보내기’로 알려 주세요.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -986,7 +985,7 @@ function persistMoods(){ moodsAt = stamp(); writeJSON(MKEY, moods); if (!demo) l
 
 const moodOf = id => moods.find(m => m.id === id);
 const emojiOf = id => moodOf(id)?.e || '❔';
-// 캐릭터 / 이모지 표시 (마이 → 감정 표시에서 바꿔요)
+// 캐릭터 / 이모지 표시 (MY → 감정 표시에서 바꿔요)
 const CMKEY = 'one-line-mood-diary-mood-style';
 let charMode = localStorage.getItem(CMKEY) !== 'emoji';
 const charSrc = id => { const m = moodOf(id); return charMode && CHAR_IDS.has(id) && m && !m.custom ? `chars/${id}.webp` : null; };
@@ -1997,9 +1996,9 @@ $('privacyBtn').onclick = () => {
   sec('기기에 저장되는 것', ['일기(감정·한 줄)와 감정 목록은 먼저 이 기기의 브라우저에 저장돼요.', '로그인하지 않으면 일기는 어떤 서버로도 보내지 않아요.', '브라우저 데이터를 지우면 기록도 사라지니 백업을 권해요.']);
   sec('카카오로 로그인하면', ['받는 정보: 닉네임(필수), 프로필 사진(선택). 계정 구분에만 쓰고 다른 곳에 쓰지 않아요.', '일기와 감정 목록은 Supabase 서버에 보관되고, 본인만 읽고 쓸 수 있도록 막혀 있어요.']);
   sec('의견 보내기 · 오류 기록', ['의견을 보내면 적어 주신 내용, 만족도, 의견 종류, (선택) 답장 받을 이메일, 앱 버전, 기기·브라우저 종류가 저장돼요. 답장 이메일은 답장에만 쓰고 처리가 끝나면 지워요.', '앱에 오류가 나면 오류 코드, 짧은 오류 문구, 앱 버전, 기기·브라우저 종류만 자동으로 기록해요.', '베타 마무리 설문에 답하면 설문 답, (선택) 연락받을 이메일, 사용한 날 수, 기록 개수, 앱 버전, 기기·브라우저 종류가 저장돼요.', '모든 경우에 일기 내용·감정 기록·로그인 정보는 담지 않아요.']);
-  sec('사용 통계', [GA4_ID ? '서비스를 더 낫게 만들려고 Google 애널리틱스로 ‘어떤 화면을 열고 무엇을 눌렀는지’만 익명으로 모아요.' : '지금은 사용 통계 도구를 쓰지 않아요. 나중에 쓰게 되면 이 안내와 업데이트 소식으로 먼저 알려 드려요.', '일기 글, 고른 감정, 검색어, 닉네임, 계정 정보는 보내지 않아요.', '마이 → ‘사용 통계·오류 보내기’에서 언제든 끌 수 있어요.']);
+  sec('사용 통계', [GA4_ID ? '서비스를 더 낫게 만들려고 Google 애널리틱스로 ‘어떤 화면을 열고 무엇을 눌렀는지’만 익명으로 모아요.' : '지금은 사용 통계 도구를 쓰지 않아요. 나중에 쓰게 되면 이 안내와 업데이트 소식으로 먼저 알려 드려요.', '일기 글, 고른 감정, 검색어, 닉네임, 계정 정보는 보내지 않아요.', 'MY → ‘사용 통계·오류 보내기’에서 언제든 끌 수 있어요.']);
   sec('보관과 삭제', ['기록은 직접 지우거나 탈퇴할 때까지 보관해요.', '‘모든 기록 지우기’로 기록만, ‘계정 탈퇴’로 계정과 서버 기록을 모두 지울 수 있어요.', '백업 파일(.json·.txt)에는 일기가 암호화 없이 들어 있어요.']);
-  sec('문의', ['마이 → ‘의견 보내기’로 남겨 주세요. 개인정보 관련 요청(열람·삭제 등)도 여기로 보내 주시면 처리해 드려요.']);
+  sec('문의', ['MY → ‘의견 보내기’로 남겨 주세요. 개인정보 관련 요청(열람·삭제 등)도 여기로 보내 주시면 처리해 드려요.']);
   doc.append(el('p', 'sh-note', '시행일: 2026년 12월 16일 · 운영: 기분 조각'));
   openSheet('개인정보 처리 안내', [doc], [btn('의견 보내기', 'ghost', () => openFeedback('etc'))]);
 };
@@ -2343,7 +2342,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v18'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v19'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2499,7 +2498,7 @@ function maybeAskSurvey(){
   const later = el('div', 'sv-later');
   later.append(
     btn('나중에', 'ghost', () => { setSurveyState({later: Date.now()}); closeSheet(); }),
-    btn('다시 묻지 않기', 'ghost', () => { setSurveyState({never: Date.now()}); closeSheet(); toast('마이 → ‘베타 마무리 설문’에서 언제든 할 수 있어요', 3000); }),
+    btn('다시 묻지 않기', 'ghost', () => { setSurveyState({never: Date.now()}); closeSheet(); toast('MY → ‘베타 마무리 설문’에서 언제든 할 수 있어요', 3000); }),
   );
   openSheet('베타 2주, 어떠셨어요?', [p], [btn('설문하기', 'primary wide', () => { closeSheet(); openSurvey(); }), later]);
   $('shActs').classList.add('col');
@@ -2568,7 +2567,7 @@ function openSurvey(){
 }
 $('surveyBtn').onclick = openSurvey;
 
-// ---------- 마이 메뉴 접기 (웹) ----------
+// ---------- MY 메뉴 접기 ----------
 const FOLDKEY = 'one-line-mood-diary-my-open';
 function setFold(id, open){
   $(id).setAttribute('aria-expanded', String(open));
@@ -2583,15 +2582,16 @@ if (surveyDue()) $('foldHelp').setAttribute('aria-expanded', 'true');
 
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v19', '2026.12.16', ['‘마이’ 탭 이름을 ‘MY’로', '휴대폰에서도 MY 메뉴를 접고 펼 수 있어요']],
   ['v18', '2026.12.16', ['이번 주 조각 문구를 두 줄 가운데 정렬로']],
   ['v17', '2026.12.16', ['이번 주 조각·목록의 캐릭터 크기와 줄을 가지런하게']],
   ['v16', '2026.12.16', ['공유 리포트 이미지의 칸 색도 더 옅게']],
   ['v15', '2026.12.16', ['캐릭터 뒤 색 칸을 더 옅게', '감정 추가에서 모든 이모지를 고를 수 있어요']],
-  ['v14', '2026.12.16', ['감정이 말랑 조각 캐릭터 12종으로 바뀌었어요 (설렘·뿌듯·외로움·행운 추가)', '‘최고’는 ‘행복’, ‘그저그럼’은 ‘보통’으로 이름이 바뀌었어요', '마이 → 감정 표시에서 예전처럼 이모지로 볼 수도 있어요']],
+  ['v14', '2026.12.16', ['감정이 말랑 조각 캐릭터 12종으로 바뀌었어요 (설렘·뿌듯·외로움·행운 추가)', '‘최고’는 ‘행복’, ‘그저그럼’은 ‘보통’으로 이름이 바뀌었어요', 'MY → 감정 표시에서 예전처럼 이모지로 볼 수도 있어요']],
   ['v13', '2026.12.16', ['웹에서 마이 메뉴를 접어 두어 화면이 짧아졌어요']],
   ['v12', '2026.12.16', ['휴대폰 리포트를 주간·월간·연간 탭으로 나누고 월간을 짧게', '웹에서는 주간·연간을 나란히 보여 줘요']],
   ['v11', '2026.12.16', ['베타 마무리 설문: 첫 기록 2주 뒤 앱 안에서 3분 설문을 받아요']],
-  ['v10', '2026.12.16', ['베타테스트를 시작해요 — 마이에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
+  ['v10', '2026.12.16', ['베타테스트를 시작해요 — MY에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
   ['v9', '2026.12.16', ['주간 돌아보기, 1년을 한눈에 보는 365 모자이크', '오늘 화면에 ‘지난날의 조각’', '이 달의 조각을 이미지로 저장·공유', '감정을 고를 때마다 새로운 질문']],
   ['v8', '2026.12.16', ['목록이 달별 타임라인으로 바뀌었어요', '감정 여러 개로 모아 보기, 즐겨찾기 ⭐', '텍스트(.txt)로 내보내기']],
   ['v7', '2026.12.16', ['화면 테마(시스템·라이트·다크)', '기록 창에서 좌우로 넘겨 이전·다음 기록 보기', '리포트 공동 1위·기록률 기준 표시, 글자 크기 키움', '여러 기기에서 고쳐도 최신 기록이 남도록 보강']],
@@ -2614,9 +2614,9 @@ const FAQ = [
   ['앱처럼 홈 화면에 설치하려면?', '아이폰은 Safari에서 열고 공유 버튼 → ‘홈 화면에 추가’를 눌러 주세요. 안드로이드는 Chrome 메뉴(⋮) → ‘앱 설치’ 또는 ‘홈 화면에 추가’를 눌러 주세요. 카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 다른 브라우저로 열어 주세요.'],
   ['로그인하지 않아도 쓸 수 있나요?', '네. 로그인 없이 쓰면 기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 기기를 바꾸면 사라질 수 있으니 가끔 ‘백업 내보내기’를 해 두세요.'],
   ['폰을 바꾸거나 다른 기기에서도 보고 싶어요.', '카카오로 로그인하면 계정에 보관돼서 다른 기기에서 같은 계정으로 로그인하면 그대로 볼 수 있어요. 로그인 전에 쓴 기록도 로그인하면 계정으로 옮겨져요.'],
-  ['‘계정에 올리지 못했어요’라고 나와요.', '인터넷이 끊겼거나 잠시 서버에 닿지 못한 거예요. 기록은 이 기기에 안전하게 남아 있고, 연결되면 자동으로 다시 올려요. 마이 탭의 ‘다시 시도’를 눌러도 돼요.'],
+  ['‘계정에 올리지 못했어요’라고 나와요.', '인터넷이 끊겼거나 잠시 서버에 닿지 못한 거예요. 기록은 이 기기에 안전하게 남아 있고, 연결되면 자동으로 다시 올려요. MY 탭의 ‘다시 시도’를 눌러도 돼요.'],
   ['내 일기를 다른 사람이 볼 수 있나요?', '아니요. 계정에 보관된 기록은 본인만 읽고 쓸 수 있게 막혀 있어요. 리포트 이미지에도 일기 글은 담기지 않아요.'],
-  ['기록을 지우고 싶어요.', '날짜를 눌러 하나씩 지우거나, 마이 → ‘모든 기록 지우기’로 한 번에 지울 수 있어요. 계정까지 없애려면 로그인 후 ‘계정 탈퇴’를 눌러 주세요.'],
+  ['기록을 지우고 싶어요.', '날짜를 눌러 하나씩 지우거나, MY → ‘모든 기록 지우기’로 한 번에 지울 수 있어요. 계정까지 없애려면 로그인 후 ‘계정 탈퇴’를 눌러 주세요.'],
 ];
 $('faqBtn').onclick = () => {
   const doc = el('div', 'faq');
@@ -2630,7 +2630,7 @@ function openBeta(){
   const sec = (t, items) => { doc.append(el('h4', '', t)); const ul = el('ul'); items.forEach(x => ul.append(el('li', '', x))); doc.append(ul); };
   sec('베타테스트가 뭐예요?', ['정식으로 열기 전에 먼저 써 보고 의견을 들려주시는 기간이에요.', '기간 동안 기능이 바뀌거나 오류가 생길 수 있어요. 남긴 기록은 그대로 보관돼요.']);
   sec('이렇게 써 보세요', ['하루 한 번, 감정 하나와 한 줄을 남겨 보세요. 매일 쓰지 않아도 괜찮아요.', '기록 탭의 달력·타임라인·검색, 리포트 탭의 주간·월간·1년 모자이크를 둘러보세요.', '휴대폰이라면 홈 화면에 추가해서 앱처럼 써 보세요.', '다른 기기에서도 쓰고 싶다면 카카오로 로그인해 보세요.']);
-  sec('의견은 이렇게', ['불편한 점, 오류, 바라는 기능 무엇이든 마이 → ‘의견 보내기’로 알려 주세요.', '오류가 나면 ‘오류 신고하기’에 어떤 화면에서 무엇을 했는지 적어 주시면 큰 도움이 돼요.']);
+  sec('의견은 이렇게', ['불편한 점, 오류, 바라는 기능 무엇이든 MY → ‘의견 보내기’로 알려 주세요.', '오류가 나면 ‘오류 신고하기’에 어떤 화면에서 무엇을 했는지 적어 주시면 큰 도움이 돼요.']);
   openSheet('기분 조각 베타테스트', [doc], [btn('의견 보내기', 'primary wide', () => openFeedback('usability'))]);
 }
 $('betaBtn').onclick = openBeta;
