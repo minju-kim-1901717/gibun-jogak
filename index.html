@@ -295,6 +295,19 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
 .list .more:hover{transform:none}
 .list .none{color:var(--muted);cursor:default;justify-content:center;background:none;padding:40px 0}
 
+.list .tl-month{background:none;cursor:default;padding:12px 4px 0;gap:8px;align-items:baseline}
+.list .tl-month:first-child{padding-top:0}
+.list .tl-month:hover{transform:none}
+.list .tl-month b{font-size:16px;font-weight:800}
+.list .tl-month small{font-size:13px;font-weight:600;color:var(--muted)}
+.list .star{color:#d99a00;font-size:16px;flex-shrink:0}
+.fchip.favchip[aria-pressed=true]{background:#fff1c7;border-color:#d99a00;color:#5a4300}
+.day{position:relative}
+.day.fav::after{content:"★";position:absolute;right:7px;bottom:5px;font-size:12px;line-height:1;color:#d99a00}
+.fav-btn{flex-shrink:0;margin-left:auto;border:0;background:none;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:6px;border-radius:12px}
+.fav-btn[aria-pressed=true]{color:#d99a00}
+.fav-btn:hover{background:color-mix(in srgb,var(--text) 6%,transparent)}
+
 /* ---------- 리포트 ---------- */
 .report{padding:24px 28px 26px}
 .rep-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
@@ -552,7 +565,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <p class="acc-desc" id="localNote" style="margin:4px 2px 6px">기록은 이 기기(브라우저)에 저장돼요. 브라우저 데이터를 지우면 사라지니 가끔 백업해 두세요.</p>
       <ul class="menu">
         <li><button id="menuMoods">감정 편집</button></li>
-        <li><button id="exportBtn">백업 내보내기</button></li>
+        <li><button id="exportBtn">백업 내보내기<small>.json</small></button></li>
+        <li><button id="exportTxt">텍스트로 내보내기<small>읽기용 .txt</small></button></li>
         <li><button id="importBtn">백업 가져오기</button></li>
         <li id="undoRow" hidden><button id="undoImport">가져오기 전으로 되돌리기</button></li>
         <li><button id="themeBtn">화면 테마<small id="themeVal"></small></button></li>
@@ -705,7 +719,7 @@ function writeJSON(k, v){
 const isObj = v => v && typeof v === 'object' && !Array.isArray(v);
 function loadData(){
   const raw = readJSON(KEY, {}), out = {};
-  if (isObj(raw)) for (const [k, v] of Object.entries(raw)) if (isObj(v) && typeof v.mood === 'string') out[k] = {mood: v.mood, text: typeof v.text === 'string' ? v.text : '', updated: Number(v.updated) || 0};
+  if (isObj(raw)) for (const [k, v] of Object.entries(raw)) if (isObj(v) && typeof v.mood === 'string') out[k] = {mood: v.mood, text: typeof v.text === 'string' ? v.text : '', updated: Number(v.updated) || 0, ...(v.fav === true ? {fav: true} : {})};
   return out;
 }
 function loadMoods(){
@@ -733,7 +747,8 @@ let view = parseKey(selected); view.setDate(1);
 let picked = null;
 let editing = false;   // 감정 편집 중
 let writing = false;   // 저장된 날을 다시 고치는 중
-let listOpen = false;
+const LIST_STEP = 20;
+let listLimit = LIST_STEP; // 타임라인에 보여 줄 개수
 let page = 'today';
 
 function toast(msg, ms = 1800){
@@ -1023,7 +1038,7 @@ function removeEntry(k){
 function save(){
   if ($('saveBtn').disabled) return;
   const prev = data[selected], prevTomb = tomb[selected];
-  data[selected] = { mood: picked, text: cleanText($('text').value), updated: Date.now() };
+  data[selected] = { mood: picked, text: cleanText($('text').value), updated: Date.now(), ...(prev?.fav ? {fav: true} : {}) };
   delete tomb[selected];
   if (!persist()) { // 기기에 저장하지 못했으면 완료 화면으로 넘어가지 않고 쓰던 내용을 그대로 둬요
     if (prev) data[selected] = prev; else delete data[selected];
@@ -1129,7 +1144,10 @@ function openDay(k){
   const box = el('div', 'sh-entry'); box.style.setProperty('--mc', colorOf(entry.mood));
   const tile = el('div', 'sh-tile'); tile.append(el('span', '', emojiOf(entry.mood)), el('em', '', m ? m.l : ''));
   const p = el('p', entry.text ? '' : 'empty', entry.text || '한 줄 없이 기분만 남겼어요');
-  box.append(tile, p);
+  const fb = btn('', 'fav-btn', () => toggleFav(k, fb));
+  const paintFav = () => { const on = !!data[k]?.fav; fb.textContent = on ? '★' : '☆'; fb.setAttribute('aria-pressed', String(on)); fb.setAttribute('aria-label', on ? '즐겨찾기 해제' : '즐겨찾기'); fb.title = fb.getAttribute('aria-label'); };
+  fb.paint = paintFav; paintFav();
+  box.append(tile, p, fb);
   const body = [box];
   if (entry.updated) body.push(el('p', 'sh-note', fmtTime(entry.updated) + '에 남김'));
   body.push(dn.nav);
@@ -1138,6 +1156,16 @@ function openDay(k){
     btn('삭제', 'ghost danger', () => { if (confirm(`${fmtDay(k)} 기록을 삭제할까요?`)) { closeSheet(); removeEntry(k); } }),
   ]);
   sheetNav = dn;
+}
+
+function toggleFav(k, b){
+  const prev = data[k]; if (!prev) return;
+  const next = {...prev, updated: Date.now()};
+  if (prev.fav) delete next.fav; else next.fav = true;
+  data[k] = next;
+  if (!persist()) { data[k] = prev; return; }
+  markDay(k); b?.paint?.(); renderView();
+  toast(next.fav ? '즐겨찾기에 담았어요 ⭐' : '즐겨찾기에서 뺐어요');
 }
 
 // ---------- 이번 주 ----------
@@ -1175,7 +1203,7 @@ function renderWeek(){
 function renderCalendar(){
   const y = view.getFullYear(), m = view.getMonth();
   $('monthLabel').textContent = `${y}년 ${m+1}월`;
-  const dimOn = !!(filterMood || query.trim());
+  const dimOn = !!(filterOn() || query.trim());
   const now = parseKey(today);
   const atNow = y > now.getFullYear() || (y === now.getFullYear() && m >= now.getMonth());
   $('nextM').disabled = $('repNext').disabled = atNow;
@@ -1191,14 +1219,14 @@ function renderCalendar(){
     const out = date.getMonth() !== m;
     const col = i % 7;
     const b = el('button', 'day' + (col === 0 || col === 6 ? ' wkend' : '') + (out ? ' out' : '') +
-      (k === today ? ' today' : '') + (k === selected && k !== today ? ' sel' : '') + (entry ? ' has' : '') + (dimOn && !(entry && matches(k)) ? ' dim' : ''));
+      (k === today ? ' today' : '') + (k === selected && k !== today ? ' sel' : '') + (entry ? ' has' : '') + (entry?.fav ? ' fav' : '') + (dimOn && !(entry && matches(k)) ? ' dim' : ''));
     b.disabled = k > today;
     if (entry) b.style.setProperty('--mc', colorOf(entry.mood));
     const top = el('div', 'top');
     if (entry?.text) top.appendChild(el('span', 'chip', entry.text));
     top.appendChild(el('span', 'num' + (col === 0 ? ' sun' : col === 6 ? ' sat' : ''), out && date.getDate() === 1 ? `${date.getMonth()+1}/1` : date.getDate()));
     b.append(top, el('span', 'e', entry ? emojiOf(entry.mood) : ''));
-    b.setAttribute('aria-label', `${fmtLong(k)} ${entry ? `${moodOf(entry.mood)?.l || ''} ${entry.text}` : ''}`.trim());
+    b.setAttribute('aria-label', `${fmtLong(k)} ${entry ? `${moodOf(entry.mood)?.l || ''} ${entry.fav ? '즐겨찾기 ' : ''}${entry.text}` : ''}`.trim());
     b.onclick = () => openDay(k);
     cal.appendChild(b);
   }
@@ -1219,7 +1247,7 @@ function openMonthPicker(){
     for (let i = 0; i < 12; i++) {
       const n = Object.keys(data).filter(k => k.startsWith(`${y}-${String(i+1).padStart(2,'0')}-`)).length;
       const b = btn(`${i+1}월`, (n ? 'has' : '') + (y === view.getFullYear() && i === view.getMonth() ? ' on' : ''), () => {
-        view = new Date(y, i, 1); listOpen = false; renderView(); closeSheet();
+        view = new Date(y, i, 1); listLimit = LIST_STEP; renderView(); closeSheet();
       });
       b.disabled = y > now.getFullYear() || (y === now.getFullYear() && i > now.getMonth());
       b.append(el('small', '', n ? `${n}개` : '·'));
@@ -1227,10 +1255,10 @@ function openMonthPicker(){
     }
   };
   draw(); wrap.append(head, grid);
-  openSheet('어느 달을 볼까요?', [wrap], [btn('이번 달로', 'ghost', () => { view = parseKey(today); view.setDate(1); listOpen = false; renderView(); closeSheet(); })]);
+  openSheet('어느 달을 볼까요?', [wrap], [btn('이번 달로', 'ghost', () => { view = parseKey(today); view.setDate(1); listLimit = LIST_STEP; renderView(); closeSheet(); })]);
 }
 $('monthLabel').onclick = openMonthPicker;
-function shiftMonth(n){ view.setMonth(view.getMonth() + n); listOpen = false; renderView(); }
+function shiftMonth(n){ view.setMonth(view.getMonth() + n); listLimit = LIST_STEP; renderView(); }
 $('prevM').onclick = $('repPrev').onclick = () => shiftMonth(-1);
 $('nextM').onclick = $('repNext').onclick = () => shiftMonth(1);
 
@@ -1240,34 +1268,49 @@ function monthKeys(){
 }
 
 // ---------- 찾기: 검색어·감정으로 모아 보기 ----------
-let query = '', filterMood = null;
+let query = '', filterMoods = new Set(), favOnly = false;
+const filterOn = () => filterMoods.size > 0 || favOnly;
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
 function matches(k){
   const e = data[k]; if (!e) return false;
-  if (filterMood && e.mood !== filterMood) return false;
+  if (favOnly && !e.fav) return false;
+  if (filterMoods.size && !filterMoods.has(e.mood)) return false;
   const q = norm(query);
   return !q || norm(e.text).includes(q) || norm(moodOf(e.mood)?.l || '').includes(q);
 }
 function renderChips(){
   const counts = {};
   Object.values(data).forEach(e => { counts[e.mood] = (counts[e.mood] || 0) + 1; });
-  if (filterMood && !counts[filterMood]) filterMood = null;
+  [...filterMoods].forEach(id => { if (!counts[id]) filterMoods.delete(id); });
+  const favN = Object.values(data).filter(e => e.fav).length;
+  if (!favN) favOnly = false;
   const box = $('fchips'); box.innerHTML = '';
-  const all = btn('전체', 'fchip all', () => setFilter(null)); all.setAttribute('aria-pressed', String(!filterMood));
+  const all = btn('전체', 'fchip all', () => setFilter(null)); all.setAttribute('aria-pressed', String(!filterOn()));
   box.appendChild(all);
+  if (favN) {
+    const f = btn('⭐ 즐겨찾기', 'fchip favchip', () => setFilter('fav'));
+    f.append(el('small', '', favN)); f.setAttribute('aria-pressed', String(favOnly));
+    box.appendChild(f);
+  }
   moods.filter(m => counts[m.id]).forEach(m => {
-    const c = btn(`${m.e} ${m.l}`, 'fchip', () => setFilter(filterMood === m.id ? null : m.id));
+    const c = btn(`${m.e} ${m.l}`, 'fchip', () => setFilter(m.id));
     c.style.setProperty('--mc', colorOf(m.id)); c.append(el('small', '', counts[m.id]));
-    c.setAttribute('aria-pressed', String(filterMood === m.id));
+    c.setAttribute('aria-pressed', String(filterMoods.has(m.id)));
     box.appendChild(c);
   });
   box.hidden = box.children.length < 2;
 }
-function setFilter(id){ filterMood = id; listOpen = false; renderChips(); renderCalendar(); renderList(); }
+// 감정은 여러 개를 함께 고를 수 있어요 (하나라도 맞으면 보여 주기). 즐겨찾기는 따로 켜고 꺼요.
+function setFilter(id){
+  if (id === null) { filterMoods.clear(); favOnly = false; }
+  else if (id === 'fav') favOnly = !favOnly;
+  else filterMoods.has(id) ? filterMoods.delete(id) : filterMoods.add(id);
+  listLimit = LIST_STEP; renderChips(); renderCalendar(); renderList();
+}
 $('q').addEventListener('input', () => {
   query = $('q').value; $('qClear').hidden = !query;
   if (query.trim()) setTab('list');
-  listOpen = false; renderCalendar(); renderList();
+  listLimit = LIST_STEP; renderCalendar(); renderList();
 });
 $('q').addEventListener('keydown', e => { if (e.key === 'Escape') { $('qClear').click(); } if (e.key === 'Enter') $('q').blur(); });
 $('qClear').onclick = e => { e.preventDefault(); $('q').value = ''; query = ''; $('qClear').hidden = true; renderCalendar(); renderList(); };
@@ -1280,33 +1323,46 @@ function highlight(text, q){
   f.append(text.slice(i)); return f;
 }
 
-// ---------- 목록 ----------
+// ---------- 목록: 타임라인 ----------
+// 보고 있는 달부터 거꾸로, 달마다 묶어서 쭉 보여 줘요. 검색·필터 중이면 전체 기록에서 찾아요.
 function renderList(){
-  const searching = !!(query.trim() || filterMood);
-  const keys = searching ? Object.keys(data).filter(matches).sort().reverse() : monthKeys();
-  const fl = filterMood ? `${emojiOf(filterMood)} ${moodOf(filterMood)?.l || ''}` : '';
+  const searching = !!(query.trim() || filterOn());
+  const end = keyOf(new Date(view.getFullYear(), view.getMonth() + 1, 0));
+  const keys = Object.keys(data).filter(k => searching ? matches(k) : k <= end).sort().reverse();
+  const fl = [favOnly ? '⭐' : '', ...[...filterMoods].map(emojiOf)].join('');
+  const now = parseKey(today);
+  const isCurView = view.getFullYear() === now.getFullYear() && view.getMonth() === now.getMonth();
   $('listTitle').textContent = searching
     ? (query.trim() ? `검색 결과 ${keys.length}개${fl ? ` · ${fl}` : ''}` : `${fl} 조각 · 전체 ${keys.length}개`)
-    : `${view.getMonth()+1}월에 남긴 한 줄 · ${keys.length}개`;
+    : isCurView ? `타임라인 · 지금까지 ${keys.length}개` : `타임라인 · ${view.getFullYear()}년 ${view.getMonth()+1}월부터 ${keys.length}개`;
   const ul = $('list'); ul.innerHTML = '';
   if (!keys.length) { ul.appendChild(el('li', 'none', searching ? '찾는 기록이 없어요' : '아직 기록이 없어요')); return; }
-  const thisYear = parseKey(today).getFullYear();
-  const SHOW = 10;
-  (listOpen ? keys : keys.slice(0, SHOW)).forEach(k => {
+  const perMonth = {};
+  keys.forEach(k => { perMonth[k.slice(0, 7)] = (perMonth[k.slice(0, 7)] || 0) + 1; });
+  let lastMonth = '';
+  keys.slice(0, listLimit).forEach(k => {
+    const ym = k.slice(0, 7);
+    if (ym !== lastMonth) {
+      lastMonth = ym;
+      const [yy, mm] = ym.split('-').map(Number);
+      const h = el('li', 'tl-month');
+      h.append(el('b', '', `${yy !== now.getFullYear() ? yy + '년 ' : ''}${mm}월`), el('small', '', `${perMonth[ym]}개`));
+      ul.appendChild(h);
+    }
     const e = data[k];
-    const li = el('li');
+    const li = el('li', 'tl-item');
     const em = el('span', 'em', emojiOf(e.mood)); em.style.setProperty('--mc', colorOf(e.mood));
     const t = el('span', 't');
     if (e.text) t.append(highlight(e.text, query)); else { t.textContent = '(한 줄 없음)'; t.style.color = 'var(--muted)'; }
     const d = parseKey(k);
-    const dl = !searching ? fmtDay(k).replace(/^\d+월 /, '') : d.getFullYear() === thisYear ? fmtDay(k) : `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}`;
-    li.append(el('span', 'd', dl), em, t);
+    li.append(el('span', 'd', `${d.getDate()}일 ${WD[d.getDay()]}`), em, t);
+    if (e.fav) { const st = el('span', 'star', '★'); st.setAttribute('aria-label', '즐겨찾기'); li.append(st); }
     li.onclick = () => openDay(k);
     ul.appendChild(li);
   });
-  if (keys.length > SHOW) {
+  if (keys.length > listLimit) {
     const li = el('li', 'more');
-    li.appendChild(btn(listOpen ? '접기' : `${keys.length - SHOW}개 더 보기`, 'link', () => { listOpen = !listOpen; renderList(); }));
+    li.appendChild(btn(`${Math.min(LIST_STEP, keys.length - listLimit)}개 더 보기`, 'link', () => { listLimit += LIST_STEP; renderList(); }));
     ul.appendChild(li);
   }
 }
@@ -1388,6 +1444,29 @@ $('exportBtn').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('백업 파일을 저장했어요. 일기가 그대로 담겨 있으니 안전한 곳에 보관해 주세요', 4000);
 };
+// 읽기 좋은 글 파일로 내보내기 (다시 가져오기는 .json 백업으로)
+$('exportTxt').onclick = () => {
+  const keys = Object.keys(data).sort();
+  if (!keys.length) { toast('내보낼 기록이 없어요'); return; }
+  const t = parseKey(today);
+  const lines = ['기분 조각 · 한 줄 일기', `기록 ${keys.length}개 · ${t.getFullYear()}. ${t.getMonth()+1}. ${t.getDate()}. 내보냄`];
+  let ym = '';
+  keys.forEach(k => {
+    if (k.slice(0, 7) !== ym) {
+      ym = k.slice(0, 7);
+      const n = keys.filter(x => x.startsWith(ym)).length;
+      lines.push('', `■ ${+ym.slice(0, 4)}년 ${+ym.slice(5)}월 (${n}개)`);
+    }
+    const e = data[k], d = parseKey(k);
+    lines.push(`${d.getMonth()+1}/${d.getDate()} (${WD[d.getDay()]}) ${emojiOf(e.mood)} ${moodOf(e.mood)?.l || ''}${e.fav ? ' ★' : ''}${e.text ? ` — ${e.text}` : ''}`);
+  });
+  const blob = new Blob(['\ufeff' + lines.join('\r\n') + '\r\n'], {type: 'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `기분조각-일기-${today}.txt`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('텍스트 파일로 저장했어요');
+};
 $('importBtn').onclick = () => $('importFile').click();
 $('importFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = '';
@@ -1406,7 +1485,7 @@ $('importFile').onchange = async e => {
     const ok = /^\d{4}-\d{2}-\d{2}$/.test(k) && keyOf(parseKey(k)) === k && k <= today &&
       isObj(v) && typeof v.mood === 'string' && known(v.mood) && (v.text == null || (typeof v.text === 'string' && v.text.length <= 80));
     if (!ok) { skipped++; continue; }
-    valid.push([k, {mood: v.mood, text: cleanText(v.text || ''), updated: Number.isFinite(v.updated) ? v.updated : 0}]);
+    valid.push([k, {mood: v.mood, text: cleanText(v.text || ''), updated: Number.isFinite(v.updated) ? v.updated : 0, fav: v.fav === true}]);
   }
   if (!valid.length) { alert(`가져올 수 있는 기록이 없어요.${skipped ? `\n(형식이 맞지 않는 기록 ${skipped}개)` : ''}`); return; }
   const differs = ([k, v]) => data[k] && (data[k].mood !== v.mood || data[k].text !== v.text);
@@ -1421,7 +1500,7 @@ $('importFile').onchange = async e => {
     const cur = data[k];
     if (cur && !differs([k, v])) return;
     if (cur && !overwrite && (cur.updated || 0) >= v.updated) return;
-    const after = {mood: v.mood, text: v.text, updated: now};
+    const after = {mood: v.mood, text: v.text, updated: now, ...(v.fav || cur?.fav ? {fav: true} : {})};
     changes.push({k, before: cur || null, after});
     data[k] = after; delete tomb[k];
     cur ? changed++ : added++; markDay(k);
@@ -1519,8 +1598,8 @@ function renderSyncNote(){
 }
 const iso = ms => new Date(ms || Date.now()).toISOString();
 function rowOf(k){
-  if (data[k]) return {user_id: user.id, day: k, mood: data[k].mood, text: data[k].text || '', deleted: false, updated_at: iso(data[k].updated)};
-  if (tomb[k]) return {user_id: user.id, day: k, mood: '-', text: '', deleted: true, updated_at: iso(tomb[k])};
+  if (data[k]) return {user_id: user.id, day: k, mood: data[k].mood, text: data[k].text || '', favorite: !!data[k].fav, deleted: false, updated_at: iso(data[k].updated)};
+  if (tomb[k]) return {user_id: user.id, day: k, mood: '-', text: '', favorite: false, deleted: true, updated_at: iso(tomb[k])};
   return null;
 }
 
@@ -1565,7 +1644,7 @@ async function syncAll(){
     }
     const remote = [];
     for (let from = 0; ; from += 1000) {
-      const {data: rows, error} = await sb.from('entries').select('day,mood,text,deleted,updated_at').order('day').range(from, from + 999);
+      const {data: rows, error} = await sb.from('entries').select('day,mood,text,favorite,deleted,updated_at').order('day').range(from, from + 999);
       if (error) throw error;
       remote.push(...rows);
       if (rows.length < 1000) break;
@@ -1594,7 +1673,7 @@ async function syncAll(){
       const lt = data[k]?.updated ?? tomb[k] ?? 0;
       if (t > lt) {
         if (r.deleted) { delete data[k]; tomb[k] = t; }
-        else { data[k] = {mood: r.mood, text: r.text || '', updated: t}; delete tomb[k]; }
+        else { data[k] = {mood: r.mood, text: r.text || '', updated: t, ...(r.favorite ? {fav: true} : {})}; delete tomb[k]; }
       } else if (lt > t && !p.days.includes(k)) p.days.push(k);
     }
     Object.keys(data).forEach(k => { if (!seen.has(k) && !p.days.includes(k)) p.days.push(k); });
@@ -1768,7 +1847,7 @@ $('themeBtn').onclick = () => {
   theme = applyTheme(order[(order.indexOf(theme) + 1) % order.length]);
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
-const APP_VERSION = 'v7';
+const APP_VERSION = 'v8';
 $('appVer').textContent = `기분 조각 ${APP_VERSION} · 2026.12.16 업데이트`;
 
 // ---------- 전체 그리기 ----------

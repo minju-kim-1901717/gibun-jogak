@@ -72,3 +72,6 @@ create trigger keep_newer before update on public.entries
 drop trigger if exists keep_newer on public.user_moods;
 create trigger keep_newer before update on public.user_moods
   for each row execute function public.keep_newer();
+
+-- (C그룹) 즐겨찾기
+alter table public.entries add column if not exists favorite boolean not null default false;
