@@ -2215,13 +2215,20 @@ const statsOn = () => localStorage.getItem(ANKEY) !== '1';
 // config.js에 ga4Id를 넣으면 켜져요. 일기 글·감정 종류·검색어·닉네임·계정 정보는 보내지 않고 '무엇을 눌렀는지'만 보내요.
 const GA4_ID = /^G-[A-Z0-9]{4,}$/.test(cfg.ga4Id || '') ? cfg.ga4Id : '';
 let gaReady = false;
-function startGA(){
+function startGA(tries = 0){
   if (!GA4_ID || gaReady || !statsOn()) return;
+  // 로그인 직후 주소창에 잠깐 붙는 로그인 코드가 Google로 가지 않도록, 주소가 깨끗해진 뒤에 시작해요.
+  if (/[?#&](code|access_token|refresh_token|error|error_description)=/.test(location.href)) {
+    if (tries < 20) setTimeout(() => startGA(tries + 1), 500); // 끝까지 안 지워지면 이번 방문은 통계를 보내지 않아요
+    return;
+  }
   gaReady = true;
   window.dataLayer = window.dataLayer || [];
   window.gtag = function(){ dataLayer.push(arguments); };
   gtag('js', new Date());
-  gtag('config', GA4_ID, {allow_google_signals: false, allow_ad_personalization_signals: false, app_version: APP_VERSION, display_mode: ENV.display_mode});
+  const ref = (() => { try { return document.referrer ? new URL(document.referrer).origin + '/' : ''; } catch { return ''; } })();
+  gtag('config', GA4_ID, {allow_google_signals: false, allow_ad_personalization_signals: false, app_version: APP_VERSION, display_mode: ENV.display_mode,
+    page_location: location.origin + location.pathname, page_referrer: ref}); // 주소 뒤 붙는 값(로그인 코드 등)은 빼고 보내기
   const sc = document.createElement('script'); sc.async = true; sc.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`; document.head.appendChild(sc);
 }
 const tracked = new Set();

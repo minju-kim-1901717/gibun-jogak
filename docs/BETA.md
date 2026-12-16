@@ -5,7 +5,7 @@
   (일반 사용자는 쓰기만 할 수 있고 읽을 수 없어요)
 - **의견 처리 표시**: `feedback.status`를 `new` → `checked` → `done`으로 바꿔요.
   답장 이메일(`contact`)은 답장 후 지워 주세요 (개인정보 안내에 그렇게 적혀 있어요).
-- **GA4 켜기**: GA4 속성을 만든 뒤 `config.js`의 `ga4Id`에 측정 ID(G-…)를 넣고 배포해요.
+- **GA4**: 속성 '기분 조각 웹' · 측정 ID `G-JJD1238V5Y` (`config.js`의 `ga4Id`). 끄려면 빈 값으로 바꿔 배포해요.
   `first_diary_save`를 주요 이벤트(Key Event)로 표시해 주세요.
 - **베타 끝내기**: `index.html`의 `BETA_MODE`를 `false`로 바꾸면 Beta 표시·안내가 모두 숨겨져요.
 - **배포할 때**: `sw.js`의 `VERSION`과 `index.html`의 `APP_VERSION`을 같은 값으로 올려요.
