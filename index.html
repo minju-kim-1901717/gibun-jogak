@@ -1853,7 +1853,7 @@ async function reportImage(){
   for (let d = 1; d <= dim; d++) {
     const i = first + d - 1, x = gx + (i % 7) * (cell + gap), yy = gy + 24 + Math.floor(i / 7) * (cell + gap);
     const k = keyOf(new Date(y, m, d)), e = data[k];
-    c.fillStyle = e ? mix(colorOf(e.mood), .38) : '#f3f1f7'; rr(x, yy, cell, cell, 26); c.fill();
+    c.fillStyle = e ? mix(colorOf(e.mood), .2) : '#f3f1f7'; rr(x, yy, cell, cell, 26); c.fill();
     c.textAlign = 'left'; c.fillStyle = '#6f6a84'; c.font = F(700, 22); c.fillText(d, x + 14, yy + 32);
     if (e && imgs[e.mood]) c.drawImage(imgs[e.mood], x + cell / 2 - 32, yy + cell - 78, 68, 68);
     else if (e) { c.textAlign = 'center'; c.font = `56px ${font}`; c.fillText(emojiOf(e.mood), x + cell / 2 + 6, yy + cell - 22); }
@@ -1867,7 +1867,7 @@ async function reportImage(){
     const ic = imgs[id], t = `${ic ? '' : emojiOf(id) + ' '}${moodOf(id)?.l || ''} ${counts[id]}`;
     const w = c.measureText(t).width + 40 + (ic ? 44 : 0);
     if (lx + w > W - 120) return;
-    c.fillStyle = mix(colorOf(id), .3); rr(lx, sy + 26, w, 56, 28); c.fill();
+    c.fillStyle = mix(colorOf(id), .18); rr(lx, sy + 26, w, 56, 28); c.fill();
     if (ic) c.drawImage(ic, lx + 14, sy + 32, 44, 44);
     c.fillStyle = '#373344'; c.fillText(t, lx + 20 + (ic ? 44 : 0), sy + 64); lx += w + 12;
   });
@@ -2339,7 +2339,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v15'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v16'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2579,6 +2579,7 @@ if (surveyDue()) $('foldHelp').setAttribute('aria-expanded', 'true');
 
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v16', '2026.12.16', ['공유 리포트 이미지의 칸 색도 더 옅게']],
   ['v15', '2026.12.16', ['캐릭터 뒤 색 칸을 더 옅게', '감정 추가에서 모든 이모지를 고를 수 있어요']],
   ['v14', '2026.12.16', ['감정이 말랑 조각 캐릭터 12종으로 바뀌었어요 (설렘·뿌듯·외로움·행운 추가)', '‘최고’는 ‘행복’, ‘그저그럼’은 ‘보통’으로 이름이 바뀌었어요', '마이 → 감정 표시에서 예전처럼 이모지로 볼 수도 있어요']],
   ['v13', '2026.12.16', ['웹에서 마이 메뉴를 접어 두어 화면이 짧아졌어요']],
