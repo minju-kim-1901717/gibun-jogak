@@ -175,6 +175,36 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 .week-total{margin:12px 2px 0;font-size:14px;color:var(--sub)}
 .week-total b{color:var(--accent-ink)}
 
+/* ---------- 지난날의 조각 ---------- */
+.memo .card-title{margin-bottom:10px}
+.memo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.memo-list button{--mc:#b8b8c8;width:100%;display:flex;align-items:center;gap:12px;border:0;cursor:pointer;text-align:left;color:var(--text);
+  padding:10px 12px;border-radius:18px;background:color-mix(in srgb,var(--mc) 14%,var(--tint))}
+.memo-list .em{font-size:24px;width:40px;height:40px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--mc) 30%,var(--tint));flex-shrink:0}
+.memo-list .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.memo-list small{font-size:12px;font-weight:700;color:var(--sub)}
+.memo-list span.t{font-size:15px;font-weight:500;overflow-wrap:anywhere}
+
+/* ---------- 주간 리포트·모자이크 ---------- */
+.rep-share{width:100%;margin-top:14px;flex:none}
+.weekly .week-row{max-width:460px}
+.mz{max-width:620px}
+.wk-range{margin:-10px 0 14px;font-size:13px;font-weight:600;color:var(--sub)}
+.wk-lines{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.wk-lines li{display:flex;gap:10px;align-items:baseline;font-size:14px;line-height:1.5}
+.wk-lines b{flex-shrink:0;width:22px;color:var(--muted);font-size:13px}
+.wk-lines span{overflow-wrap:anywhere}
+.mz{display:grid;grid-template-columns:30px repeat(31,minmax(0,1fr));gap:2px;align-items:center}
+.mz .ml{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mz i{--mc:transparent;display:block;aspect-ratio:1;border-radius:2px;background:var(--fill)}
+.mz i.has{background:var(--mc);cursor:pointer}
+.mz i.no{visibility:hidden}
+.mz i.fut{opacity:.4}
+.mz i.today{box-shadow:0 0 0 1.5px var(--accent)}
+.mz-legend{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 12px}
+.mz-legend li{--mc:#b8b8c8;display:flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--sub)}
+.mz-legend li::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--mc)}
+
 /* ---------- 마이 ---------- */
 .my .card-title{margin-bottom:12px}
 .acc-desc{font-size:13px;color:var(--sub);margin:-4px 0 12px}
@@ -546,6 +576,11 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <p class="week-total" id="weekTotal"></p>
     </section>
 
+    <section class="card memo" id="memo" data-page="today" hidden>
+      <p class="card-title">지난날의 조각</p>
+      <ul class="memo-list" id="memoList"></ul>
+    </section>
+
     <section class="card my" data-page="my">
       <p class="card-title">내 기록 관리</p>
       <div id="account" hidden>
@@ -625,6 +660,34 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <p class="rep-sub">요일별 기록 횟수</p>
       <div class="wbars" id="wbars"></div>
       <div class="rep-look"><p class="rep-sub" id="lookTitle">이번 달 돌아보기</p><p id="repText"></p></div>
+      <button class="ghost rep-share" id="repShare">이 달의 조각을 이미지로 저장하기</button>
+    </section>
+
+    <section class="card report weekly" data-page="report">
+      <div class="rep-head">
+        <h2 id="wkTitle">이번 주 돌아보기</h2>
+        <span class="nav">
+          <button id="wkPrev" aria-label="이전 주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="wkNext" aria-label="다음 주"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        </span>
+      </div>
+      <p class="wk-range" id="wkRange"></p>
+      <div class="week-row" id="wkRow"></div>
+      <ul class="wk-lines" id="wkLines"></ul>
+      <div class="rep-look"><p id="wkText"></p></div>
+    </section>
+
+    <section class="card report mosaic" data-page="report">
+      <div class="rep-head">
+        <h2 id="mzTitle"></h2>
+        <span class="nav">
+          <button id="mzPrev" aria-label="이전 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg></button>
+          <button id="mzNext" aria-label="다음 해"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg></button>
+        </span>
+      </div>
+      <p class="wk-range" id="mzSum"></p>
+      <div class="mz" id="mz" role="img"></div>
+      <ul class="mz-legend" id="mzLegend"></ul>
     </section>
   </div>
 </div>
@@ -674,10 +737,16 @@ const DEFAULT_MOODS = [
 ];
 const PALETTE = ['#ff9ec7','#ffc46b','#7fd6c2','#b49cff','#8cc8ff','#ffa98a','#9be07f','#f7a6e0','#6fc3e8','#ffd36e'];
 // 입력창에 보여 줄 질문 (고른 감정에 따라 바뀌어요)
+// 감정을 고를 때마다 그 감정에 맞는 질문 중 하나를 무작위로 보여 줘요.
 const PROMPTS = {
-  great: '오늘 나를 웃게 만든 것은?', good: '오늘 나를 웃게 만든 것은?', calm: '오늘 편안했던 순간은?',
-  meh: '오늘의 사소한 행복은?', tired: '오늘 가장 애썼던 일은?', sad: '지금 마음에 남아 있는 것은?',
-  anxious: '지금 가장 신경 쓰이는 것은?', angry: '무엇이 내 마음을 건드렸나요?',
+  great: ['오늘 나를 웃게 만든 것은?','오늘 가장 신났던 순간은?','오늘의 나를 칭찬한다면?','이 기분을 만든 사람이나 일은?','오래 기억하고 싶은 오늘의 장면은?','오늘 가장 크게 웃은 때는?'],
+  good: ['오늘 나를 웃게 만든 것은?','오늘의 작은 행운은?','오늘 고마웠던 것은?','오늘 좋았던 순간 하나는?','오늘 맛있게 먹은 것은?','오늘 나를 기분 좋게 한 말은?'],
+  calm: ['오늘 편안했던 순간은?','오늘 나를 쉬게 해 준 것은?','오늘 천천히 즐긴 것은?','오늘 마음이 고요했던 때는?','오늘 잠깐 바라본 풍경은?'],
+  meh: ['오늘의 사소한 행복은?','오늘 그나마 괜찮았던 것은?','오늘 하루를 한 단어로 말하면?','오늘 가장 많이 떠올린 것은?','내일 기대되는 작은 일은?'],
+  tired: ['오늘 가장 애썼던 일은?','지금 나에게 필요한 것은?','오늘 나를 지치게 한 것은?','오늘 버틴 나에게 해 주고 싶은 말은?','오늘 잠깐이라도 쉰 순간은?'],
+  sad: ['지금 마음에 남아 있는 것은?','오늘 위로가 되었던 것은?','지금 나에게 해 주고 싶은 말은?','오늘 마음이 가라앉은 순간은?','지금 떠오르는 사람은?'],
+  anxious: ['지금 가장 신경 쓰이는 것은?','걱정을 조금 덜어 줄 한 가지는?','지금 내가 할 수 있는 작은 일은?','오늘 마음이 놓였던 순간은?','이 걱정이 지나가면 하고 싶은 것은?'],
+  angry: ['무엇이 내 마음을 건드렸나요?','지금 가장 하고 싶은 말은?','오늘 참았던 것은?','이 마음을 풀어 줄 한 가지는?','내일은 어떻게 보내고 싶나요?'],
 };
 const DAILY_PROMPTS = ['오늘 가장 기억에 남는 순간은?','오늘의 사소한 행복은?','오늘 나에게 해 주고 싶은 말은?','오늘 가장 많이 떠올린 것은?','오늘 하루를 한 단어로 말하면?','오늘 고마웠던 것은?'];
 const CHEERS = ['평범한 하루도 나의 소중한 일부니까.','작은 조각이 모여 내가 돼요.','오늘의 마음을 잘 담아 두었어요.','오늘도 나를 돌아본 시간, 수고했어요.','기록해 둔 마음은 오래 남아요.'];
@@ -798,6 +867,7 @@ function renderMoods(focusPicked = false){
         picked = m.id;
         box.querySelectorAll('.mood.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
+        promptNow.mood = null; // 누를 때마다 새 질문 (같은 감정을 다시 눌러도)
         saveDraft(); updateSaveBtn(); updatePlaceholder();   // 키보드는 올리지 않아요 (감정만 남겨도 되니까)
       };
     }
@@ -977,8 +1047,15 @@ function updateSaveBtn(){
   $('saveBtn').textContent = entry ? '조각 고치기' : selected === today ? '오늘의 조각 남기기' : '이 날의 조각 남기기';
   $('count').textContent = `${$('text').value.length} / 80`;
 }
+let promptNow = {mood: null, day: null, text: ''};
 function updatePlaceholder(){
-  $('text').placeholder = (picked && PROMPTS[picked]) || DAILY_PROMPTS[hashOf(selected) % DAILY_PROMPTS.length];
+  if (!picked) { $('text').placeholder = DAILY_PROMPTS[hashOf(selected) % DAILY_PROMPTS.length]; promptNow = {...promptNow, mood: null}; return; }
+  if (promptNow.mood !== picked || promptNow.day !== selected) { // 감정을 새로 고를 때만 바꿔서, 화면을 다시 그려도 질문이 흔들리지 않게
+    const pool = PROMPTS[picked] || DAILY_PROMPTS;
+    const left = pool.length > 1 ? pool.filter(q => q !== promptNow.text) : pool; // 방금 본 질문은 피하기
+    promptNow = {mood: picked, day: selected, text: left[Math.floor(Math.random() * left.length)]};
+  }
+  $('text').placeholder = promptNow.text;
 }
 function renderEditor(){
   const entry = data[selected], d = drafts[selected];
@@ -1434,6 +1511,169 @@ function renderReport(){
   $('repText').textContent = text;
 }
 
+// ---------- 주간 리포트 ----------
+let weekOff = 0; // 0: 이번 주, 1: 지난주 …
+const mondayOf = d => { const m = new Date(d); m.setDate(d.getDate() - (d.getDay() + 6) % 7); return m; };
+function weekKeys(off){
+  const mon = mondayOf(parseKey(today)); mon.setDate(mon.getDate() - off * 7);
+  return [...Array(7)].map((_, i) => { const d = new Date(mon); d.setDate(mon.getDate() + i); return keyOf(d); });
+}
+function renderWeekly(){
+  const ks = weekKeys(weekOff), prevKs = weekKeys(weekOff + 1);
+  const md = k => { const d = parseKey(k); return `${d.getMonth()+1}/${d.getDate()}`; };
+  $('wkTitle').textContent = weekOff === 0 ? '이번 주 돌아보기' : weekOff === 1 ? '지난주 돌아보기' : `${weekOff}주 전 돌아보기`;
+  $('wkRange').textContent = `${md(ks[0])} (월) ~ ${md(ks[6])} (일)`;
+  $('wkNext').disabled = weekOff === 0;
+  const row = $('wkRow'); row.innerHTML = '';
+  const lines = $('wkLines'); lines.innerHTML = '';
+  const counts = {};
+  ks.forEach((k, i) => {
+    const e = data[k];
+    const b = el('button', 'slot' + (e ? ' has' : '') + (k === today ? ' today' : ''));
+    b.type = 'button'; b.disabled = k > today;
+    if (e) { b.style.setProperty('--mc', colorOf(e.mood)); counts[e.mood] = (counts[e.mood] || 0) + 1; }
+    b.append(el('span', '', e ? emojiOf(e.mood) : '·'), el('small', '', WDM[i]));
+    b.setAttribute('aria-label', `${fmtLong(k)} ${e ? moodOf(e.mood)?.l || '' : '기록 없음'}`);
+    b.onclick = () => openDay(k);
+    row.appendChild(b);
+    if (e?.text) { const li = el('li'); li.append(el('b', '', WDM[i]), el('span', '', `${emojiOf(e.mood)} ${e.text}`)); lines.appendChild(li); }
+  });
+  lines.hidden = !lines.children.length;
+  const n = ks.filter(k => data[k]).length, pn = prevKs.filter(k => data[k]).length;
+  const days = ks.filter(k => k <= today).length;
+  let text;
+  if (!n) text = weekOff === 0 ? '이번 주는 아직 조각이 없어요. 오늘 하나 남겨 볼까요?' : '이 주에는 남긴 조각이 없어요.';
+  else {
+    const top = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0];
+    const tied = Object.keys(counts).filter(id => counts[id] === counts[top]);
+    const parts = [`${days}일 중 ${n}일 조각을 남겼어요.`];
+    if (n >= 2) parts.push(tied.length > 1 ? `${tied.map(emojiOf).join('')} 조각이 똑같이 많았고요.` : `‘${emojiOf(top)} ${moodOf(top)?.l || ''}’ 조각이 가장 많았어요.`);
+    if (weekOff === 0 && days < 7) parts.push(n >= pn ? '이 흐름 그대로 이어 가요.' : `지난주에는 ${pn}일 남겼어요.`);
+    else if (n > pn) parts.push(`지난주보다 ${n - pn}일 더 모았어요.`);
+    else if (n < pn) parts.push(`지난주(${pn}일)보다는 조금 쉬어 갔어요.`);
+    else parts.push('지난주와 같은 만큼 모았어요.');
+    text = parts.join(' ');
+  }
+  $('wkText').textContent = text;
+}
+$('wkPrev').onclick = () => { weekOff++; renderWeekly(); };
+$('wkNext').onclick = () => { if (weekOff > 0) { weekOff--; renderWeekly(); } };
+
+// ---------- 365 모자이크 ----------
+let mzYear = parseKey(today).getFullYear();
+function renderMosaic(){
+  const y = mzYear, now = parseKey(today);
+  const minY = Math.min(now.getFullYear(), ...Object.keys(data).map(k => +k.slice(0, 4)));
+  $('mzTitle').textContent = `${y}년의 조각`;
+  $('mzPrev').disabled = y <= minY; $('mzNext').disabled = y >= now.getFullYear();
+  const box = $('mz'); box.innerHTML = '';
+  const counts = {}; let n = 0;
+  for (let m = 0; m < 12; m++) {
+    box.appendChild(el('span', 'ml', `${m+1}월`));
+    const dim = new Date(y, m + 1, 0).getDate();
+    for (let d = 1; d <= 31; d++) {
+      const k = keyOf(new Date(y, m, d)), e = d <= dim ? data[k] : null;
+      const c = el('i', d > dim ? 'no' : e ? 'has' : k > today ? 'fut' : '');
+      if (k === today) c.classList.add('today');
+      if (e) { c.style.setProperty('--mc', colorOf(e.mood)); c.dataset.k = k; c.title = `${m+1}/${d} ${emojiOf(e.mood)} ${e.text || ''}`; counts[e.mood] = (counts[e.mood] || 0) + 1; n++; }
+      box.appendChild(c);
+    }
+  }
+  const isCur = y === now.getFullYear();
+  const total = isCur ? Math.round((now - new Date(y, 0, 1)) / 864e5) + 1 : (new Date(y, 1, 29).getDate() === 29 ? 366 : 365);
+  $('mzSum').textContent = n ? `${isCur ? '올해' : `${y}년`} ${total}일 중 ${n}일을 조각으로 채웠어요` : `${isCur ? '올해는' : `${y}년은`} 아직 비어 있어요`;
+  box.setAttribute('aria-label', `${y}년 기록 ${n}개`);
+  const lg = $('mzLegend'); lg.innerHTML = '';
+  Object.keys(counts).sort((a, b) => counts[b] - counts[a]).slice(0, 8).forEach(id => {
+    const li = el('li', '', `${emojiOf(id)} ${moodOf(id)?.l || ''} ${counts[id]}`); li.style.setProperty('--mc', colorOf(id)); lg.appendChild(li);
+  });
+}
+$('mz').onclick = e => { const k = e.target.dataset?.k; if (k) openDay(k); };
+$('mzPrev').onclick = () => { mzYear--; renderMosaic(); };
+$('mzNext').onclick = () => { mzYear++; renderMosaic(); };
+
+// ---------- 지난날의 조각 ----------
+// 같은 날짜의 1년 전·6개월 전·한 달 전·1주 전 기록을 오늘 화면에 꺼내 보여 줘요.
+function renderMemo(){
+  const t = parseKey(today), list = $('memoList'); list.innerHTML = '';
+  const back = (label, y, m, d) => {
+    const x = new Date(t.getFullYear() - y, t.getMonth() - m, t.getDate() - d);
+    if (!d && x.getDate() !== t.getDate()) return null; // 31일 → 없는 날짜는 건너뛰기
+    return {label, k: keyOf(x)};
+  };
+  const cands = [back('3년 전 오늘', 3, 0, 0), back('2년 전 오늘', 2, 0, 0), back('1년 전 오늘', 1, 0, 0), back('6개월 전 오늘', 0, 6, 0), back('한 달 전 오늘', 0, 1, 0), back('일주일 전 오늘', 0, 0, 7)]
+    .filter(c => c && data[c.k]).slice(0, 3);
+  $('memo').hidden = !cands.length;
+  cands.forEach(({label, k}) => {
+    const e = data[k], li = el('li');
+    const b = el('button'); b.type = 'button'; b.style.setProperty('--mc', colorOf(e.mood));
+    const tx = el('span', 'tx'); tx.append(el('small', '', `${label} · ${fmtDay(k)}`), el('span', 't', e.text || `${moodOf(e.mood)?.l || ''} 조각`));
+    b.append(el('span', 'em', emojiOf(e.mood)), tx);
+    b.onclick = () => openDay(k);
+    li.appendChild(b); list.appendChild(li);
+  });
+}
+
+// ---------- 리포트 이미지 ----------
+// 일기 글은 넣지 않고 감정 조각만 담아요 (공유해도 내용이 드러나지 않게).
+async function reportImage(){
+  const y = view.getFullYear(), m = view.getMonth();
+  const W = 1080, H = 1350, S = 1, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  const font = getComputedStyle(document.body).fontFamily;
+  const F = (w, px) => `${w} ${px}px ${font}`;
+  const rr = (x, yy, w, h, r) => { c.beginPath(); c.roundRect(x, yy, w, h, r); };
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#f7e6ef'); g.addColorStop(.45, '#f8f6fb'); g.addColorStop(1, '#e8e2f7');
+  c.fillStyle = g; c.fillRect(0, 0, W, H);
+  c.fillStyle = '#fff'; rr(60, 60, W - 120, H - 120, 56); c.fill();
+  const mix = (hex, a) => { const n = parseInt(hex.slice(1), 16); const r = n >> 16, gg = n >> 8 & 255, b = n & 255; return `rgb(${Math.round(r * a + 255 * (1 - a))},${Math.round(gg * a + 255 * (1 - a))},${Math.round(b * a + 255 * (1 - a))})`; };
+  const keys = monthKeys(), counts = {};
+  keys.forEach(k => { counts[data[k].mood] = (counts[data[k].mood] || 0) + 1; });
+  const used = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+  c.textBaseline = 'alphabetic'; c.textAlign = 'left';
+  c.fillStyle = '#6c5bb0'; c.font = F(800, 34); c.fillText('기분 조각', 120, 158);
+  c.fillStyle = '#373344'; c.font = F(800, 64); c.fillText(`${y}년 ${m+1}월의 조각`, 120, 240);
+  // 달력 모자이크
+  const gx = 120, gy = 300, cell = 112, gap = 8;
+  c.font = F(700, 26); c.textAlign = 'center';
+  WD.forEach((w, i) => { c.fillStyle = i === 0 ? '#c9547b' : i === 6 ? '#5468bd' : '#6f6a84'; c.fillText(w, gx + i * (cell + gap) + cell / 2, gy); });
+  const first = new Date(y, m, 1).getDay(), dim = new Date(y, m + 1, 0).getDate();
+  for (let d = 1; d <= dim; d++) {
+    const i = first + d - 1, x = gx + (i % 7) * (cell + gap), yy = gy + 24 + Math.floor(i / 7) * (cell + gap);
+    const k = keyOf(new Date(y, m, d)), e = data[k];
+    c.fillStyle = e ? mix(colorOf(e.mood), .38) : '#f3f1f7'; rr(x, yy, cell, cell, 26); c.fill();
+    c.textAlign = 'left'; c.fillStyle = '#6f6a84'; c.font = F(700, 22); c.fillText(d, x + 14, yy + 32);
+    if (e) { c.textAlign = 'center'; c.font = `56px ${font}`; c.fillText(emojiOf(e.mood), x + cell / 2 + 6, yy + cell - 22); }
+  }
+  // 요약
+  const rows = Math.ceil((first + dim) / 7), sy = gy + 24 + rows * (cell + gap) + 56;
+  c.textAlign = 'left'; c.fillStyle = '#373344'; c.font = F(800, 40);
+  c.fillText(`${keys.length}개의 조각`, 120, sy);
+  let lx = 120; c.font = F(600, 28);
+  used.slice(0, 4).forEach(id => {
+    const t = `${emojiOf(id)} ${moodOf(id)?.l || ''} ${counts[id]}`;
+    const w = c.measureText(t).width + 40;
+    if (lx + w > W - 120) return;
+    c.fillStyle = mix(colorOf(id), .3); rr(lx, sy + 26, w, 56, 28); c.fill();
+    c.fillStyle = '#373344'; c.fillText(t, lx + 20, sy + 64); lx += w + 12;
+  });
+  c.textAlign = 'right'; c.fillStyle = '#8a85a0'; c.font = F(600, 24);
+  c.fillText('minju-kim-1901717.github.io/gibun-jogak', W - 120, H - 108);
+  return new Promise(r => cv.toBlob(r, 'image/png'));
+}
+$('repShare').onclick = async () => {
+  if (!monthKeys().length) { toast('이 달에는 아직 조각이 없어요'); return; }
+  const blob = await reportImage();
+  const name = `기분조각-${view.getFullYear()}-${String(view.getMonth()+1).padStart(2, '0')}.png`;
+  const file = new File([blob], name, {type: 'image/png'});
+  if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [file]})) {
+    try { await navigator.share({files: [file], title: '기분 조각'}); return; } catch (e) { if (e.name === 'AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast('이미지를 저장했어요. 일기 글은 담기지 않아요', 3000);
+};
+
 // ---------- 백업 ----------
 $('exportBtn').onclick = () => {
   const backup = {app: 'one-line-mood-diary', version: 3, exportedAt: new Date().toISOString(), moods, entries: data};
@@ -1847,11 +2087,11 @@ $('themeBtn').onclick = () => {
   theme = applyTheme(order[(order.indexOf(theme) + 1) % order.length]);
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
-const APP_VERSION = 'v8';
+const APP_VERSION = 'v9';
 $('appVer').textContent = `기분 조각 ${APP_VERSION} · 2026.12.16 업데이트`;
 
 // ---------- 전체 그리기 ----------
-function renderView(){ renderChips(); renderCalendar(); renderList(); renderReport(); renderWeek(); }
+function renderView(){ renderChips(); renderCalendar(); renderList(); renderReport(); renderWeek(); renderWeekly(); renderMosaic(); renderMemo(); }
 function renderAll(){ renderEditor(); renderView(); }
 function setTab(t){
   $('tabCal').classList.toggle('on', t === 'cal');
