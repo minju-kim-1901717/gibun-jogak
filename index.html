@@ -12,8 +12,11 @@
 <meta property="og:title" content="기분 조각 · 하루 한 조각, 나를 모으는 시간">
 <meta property="og:description" content="길게 쓰지 않아도 괜찮아요. 이모지 하나와 한 줄이면 충분해요.">
 <meta property="og:url" content="https://minju-kim-1901717.github.io/gibun-jogak/">
-<meta property="og:image" content="https://minju-kim-1901717.github.io/gibun-jogak/icons/icon-512.png">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://minju-kim-1901717.github.io/gibun-jogak/icons/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="기분 조각 — 하루 한 조각, 나를 모으는 시간">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -28,10 +31,15 @@
   --accent:#9382cc;--btn:#7b69c0;--accent-ink:#6c5bb0;--accent-2:#ebc2d4;--accent-soft:#eeeaf7;--sun:#c9547b;--sat:#5468bd;--danger:#c8435b;
   --shadow:0 12px 32px -22px rgba(70,56,130,.45),0 1px 3px rgba(70,56,130,.06);--tint:#ffffff;
 }
-@media (prefers-color-scheme:dark){:root{
+:root[data-theme=dark]{color-scheme:dark;
+  --bg:#16141c;--card:#211e29;--text:#eeebf5;--sub:#bdb8cf;--muted:#9a95b0;--line:#2e2a38;--fill:#2a2633;
+  --accent:#a596dd;--btn:#7b69c0;--accent-ink:#c2b6f0;--accent-2:#c98fab;--accent-soft:#2f2a44;--sun:#f08aaa;--sat:#97a6f2;--danger:#f0829a;
+  --shadow:0 12px 32px -20px rgba(0,0,0,.7);--tint:#211e29}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;
   --bg:#16141c;--card:#211e29;--text:#eeebf5;--sub:#bdb8cf;--muted:#9a95b0;--line:#2e2a38;--fill:#2a2633;
   --accent:#a596dd;--btn:#7b69c0;--accent-ink:#c2b6f0;--accent-2:#c98fab;--accent-soft:#2f2a44;--sun:#f08aaa;--sat:#97a6f2;--danger:#f0829a;
   --shadow:0 12px 32px -20px rgba(0,0,0,.7);--tint:#211e29}}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{margin:0;color:var(--text);line-height:1.5;letter-spacing:-.01em;-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%;min-height:100vh;
@@ -146,13 +154,21 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 .acts{display:flex;gap:14px}
 @keyframes doneIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
 
+.done-sync{margin:6px 0 0;font-size:13px;font-weight:600;color:var(--sub)}
+.done-sync.warn{color:var(--danger)}
+.rep-stats small.sub2{margin-top:2px;font-weight:600;color:var(--sub)}
+.sh-nav{display:flex;justify-content:space-between;gap:8px;margin-top:12px}
+.sh-nav button{border:0;background:none;color:var(--sub);font-size:14px;font-weight:700;cursor:pointer;padding:8px 4px}
+.sh-nav button:disabled{opacity:.3;cursor:default}
+.ver{margin:14px 2px 0;font-size:12px;color:var(--muted);text-align:center}
+
 /* ---------- 이번 주 ---------- */
 .week .card-title{margin-bottom:12px}
 .week-row{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .slot{--mc:transparent;border:2px solid transparent;background:var(--fill);border-radius:16px;aspect-ratio:1/1.3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   cursor:pointer;padding:0;min-width:0}
 .slot span{font-size:22px;line-height:1.1;color:var(--muted)}
-.slot small{font-size:11px;font-weight:700;color:var(--muted)}
+.slot small{font-size:12px;font-weight:700;color:var(--muted)}
 .slot.has{background:color-mix(in srgb,var(--mc) 24%,var(--tint))}
 .slot.today{border-color:var(--accent)}
 .slot:disabled{cursor:default;opacity:.45}
@@ -328,7 +344,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
   border:1.5px solid color-mix(in srgb,var(--mc) 30%,transparent)}
 .sh-tile{flex-shrink:0;width:64px;height:64px;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:color-mix(in srgb,var(--mc) 30%,var(--tint))}
 .sh-tile span{font-size:30px;line-height:1.1}
-.sh-tile em{font-style:normal;font-size:11px;font-weight:700;color:color-mix(in srgb,var(--mc) 40%,var(--text));max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sh-tile em{font-style:normal;font-size:12px;font-weight:700;color:color-mix(in srgb,var(--mc) 40%,var(--text));max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sh-entry p{margin:0;font-size:16px;font-weight:500;line-height:1.55;overflow-wrap:anywhere}
 .sh-entry p.empty{color:var(--muted);font-weight:400}
 .sh-note{font-size:13px;color:var(--muted);margin:10px 4px 0}
@@ -429,7 +445,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
   .wbars{gap:7px}
   .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:15;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
     background:color-mix(in srgb,var(--card) 90%,transparent);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-top:1px solid var(--line)}
-  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 4px;font-size:11.5px;font-weight:700;color:var(--muted);cursor:pointer}
+  .tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;padding:6px 0 4px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer}
   .tabbar svg{width:23px;height:23px}
   .tabbar button.on{color:var(--accent-ink)}
   .toast{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -483,7 +499,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
         <h3 id="doneTitle"></h3>
         <p class="done-sub" id="doneSub"></p>
         <div class="done-entry"><span class="done-label" id="doneLabel"></span><p class="done-text" id="doneText"></p></div>
-        <div class="done-total"><small>지금까지 모은 조각</small><b id="doneTotal"></b></div>
+        <div class="done-total"><small>지금까지 모은 조각</small><b id="doneTotal"></b><p class="done-sync" id="doneSync"></p></div>
         <div class="meta"><span id="doneTime"></span><span class="acts"><button class="link" id="doneEdit">수정</button><button class="link" id="doneDel">삭제</button></span></div>
       </div>
       <div class="compose" id="compose"><div class="compose-in">
@@ -539,11 +555,13 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
         <li><button id="exportBtn">백업 내보내기</button></li>
         <li><button id="importBtn">백업 가져오기</button></li>
         <li id="undoRow" hidden><button id="undoImport">가져오기 전으로 되돌리기</button></li>
+        <li><button id="themeBtn">화면 테마<small id="themeVal"></small></button></li>
         <li><button id="privacyBtn">개인정보 처리 안내</button></li>
         <li><a href="https://github.com/minju-kim-1901717/gibun-jogak/issues" target="_blank" rel="noopener">문의하기</a></li>
         <li><button id="wipeBtn" class="danger">모든 기록 지우기</button></li>
         <li id="withdrawRow" hidden><button id="withdrawBtn" class="danger">계정 탈퇴</button></li>
       </ul>
+      <p class="ver" id="appVer"></p>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
     </section>
   </aside>
@@ -583,8 +601,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       </div>
       <div class="rep-stats">
         <div><small>모은 조각</small><b id="repCount"></b></div>
-        <div><small>기록률</small><b id="repRate"></b></div>
-        <div><small>가장 많았던 감정</small><b id="repTop"></b></div>
+        <div><small>기록률</small><b id="repRate"></b><small class="sub2" id="repRateSub"></small></div>
+        <div><small>가장 많았던 감정</small><b id="repTop"></b><small class="sub2" id="repTopSub"></small></div>
       </div>
       <div class="rep-dist">
         <div class="donut" id="donut"><div class="donut-in"><b id="donutN"></b><small>조각</small></div></div>
@@ -987,6 +1005,7 @@ function renderDone(){
   tx.textContent = entry.text || '한 줄 없이 기분만 남겼어요';
   tx.classList.toggle('empty', !entry.text);
   $('doneTotal').textContent = `${Object.keys(data).length}개`;
+  renderSyncNote();
   $('doneTime').textContent = entry.updated ? fmtTime(entry.updated) + '에 남김' : '';
 }
 const fmtTime = ms => { const t = new Date(ms); return `${t.getMonth()+1}/${t.getDate()} ${String(t.getHours()).padStart(2,'0')}:${String(t.getMinutes()).padStart(2,'0')}`; };
@@ -994,17 +1013,26 @@ $('doneEdit').onclick = () => { writing = true; renderEditor(); if (!isMobile())
 $('doneDel').onclick = () => { if (confirm(`${fmtDay(selected)} 기록을 삭제할까요?`)) removeEntry(selected); };
 
 function removeEntry(k){
-  delete data[k]; tomb[k] = Date.now(); delete drafts[k];
-  persist(); persistDrafts(); markDay(k);
+  const prev = data[k], prevTomb = tomb[k];
+  delete data[k]; tomb[k] = Date.now();
+  if (!persist()) { data[k] = prev; if (prevTomb) tomb[k] = prevTomb; else delete tomb[k]; return; }
+  delete drafts[k]; persistDrafts(); markDay(k);
   if (k === selected) writing = false;
   renderAll(); toast('삭제했어요');
 }
 function save(){
   if ($('saveBtn').disabled) return;
+  const prev = data[selected], prevTomb = tomb[selected];
   data[selected] = { mood: picked, text: cleanText($('text').value), updated: Date.now() };
-  delete tomb[selected]; delete drafts[selected];
+  delete tomb[selected];
+  if (!persist()) { // 기기에 저장하지 못했으면 완료 화면으로 넘어가지 않고 쓰던 내용을 그대로 둬요
+    if (prev) data[selected] = prev; else delete data[selected];
+    if (prevTomb) tomb[selected] = prevTomb;
+    return;
+  }
+  delete drafts[selected];
   writing = false; $('text').blur();
-  persist(); persistDrafts(); markDay(selected); renderAll();
+  persistDrafts(); markDay(selected); renderAll();
 }
 $('saveBtn').onclick = save;
 $('text').addEventListener('input', () => {
@@ -1027,7 +1055,7 @@ function editDay(k){
 // ---------- 바텀시트 ----------
 let sheetTimer, sheetReturn = null;
 function openSheet(title, body, acts = []){
-  clearTimeout(sheetTimer);
+  clearTimeout(sheetTimer); sheetNav = null;
   $('shTitle').textContent = title;
   $('shBody').replaceChildren(...body);
   $('shActs').replaceChildren(...acts);
@@ -1045,10 +1073,26 @@ function closeSheet(){
   if (sheetReturn && document.contains(sheetReturn)) sheetReturn.focus({preventScroll: true});
 }
 $('shClose').onclick = closeSheet;
+(() => { // 시트를 좌우로 밀어 이전·다음 기록
+  let sx = 0, sy = 0;
+  const sh = document.querySelector('.sheet');
+  sh.addEventListener('touchstart', e => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, {passive: true});
+  sh.addEventListener('touchend', e => {
+    if (!sheetNav) return;
+    const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx > 0 && sheetNav.prev) openDay(sheetNav.prev);
+    if (dx < 0 && sheetNav.next) openDay(sheetNav.next);
+  }, {passive: true});
+})();
 $('sheetBg').onclick = closeSheet;
 document.addEventListener('keydown', e => {
   if ($('sheet').hidden) return;
   if (e.key === 'Escape') closeSheet();
+  if (sheetNav && !(e.target instanceof Element && e.target.closest('input, textarea'))) {
+    if (e.key === 'ArrowLeft' && sheetNav.prev) openDay(sheetNav.prev);
+    if (e.key === 'ArrowRight' && sheetNav.next) openDay(sheetNav.next);
+  }
   if (e.key === 'Tab') { // 시트 안에서만 초점이 돌게
     const f = [...$('sheet').querySelectorAll('button,input,a[href]')].filter(x => !x.disabled && x.offsetParent);
     if (!f.length) return;
@@ -1059,13 +1103,27 @@ document.addEventListener('keydown', e => {
 });
 function btn(label, cls, fn){ const b = el('button', cls, label); b.type = 'button'; b.onclick = fn; return b; }
 
+let sheetNav = null; // 날짜 시트에서 이전·다음 기록으로 넘기기
+function dayNav(k){
+  const keys = Object.keys(data).sort();
+  const prev = [...keys].reverse().find(x => x < k), next = keys.find(x => x > k);
+  const nav = el('div', 'sh-nav');
+  const pb = btn('‹ 이전 기록', '', () => prev && openDay(prev)), nb = btn('다음 기록 ›', '', () => next && openDay(next));
+  pb.disabled = !prev; nb.disabled = !next;
+  if (prev) pb.setAttribute('aria-label', `이전 기록: ${fmtLong(prev)}`);
+  if (next) nb.setAttribute('aria-label', `다음 기록: ${fmtLong(next)}`);
+  nav.append(pb, nb);
+  return {nav, prev, next};
+}
 function openDay(k){
   const entry = data[k];
+  const dn = dayNav(k);
   if (!entry) {
     const body = [el('p', 'sh-empty', '아직 남긴 조각이 없어요.')];
     if (drafts[k]) body.push(el('p', 'sh-note', '쓰다 만 내용이 보관되어 있어요.'));
+    body.push(dn.nav);
     openSheet(fmtLong(k), body, [btn(drafts[k] ? '이어서 쓰기' : '이 날의 조각 남기기', 'primary wide', () => editDay(k))]);
-    return;
+    sheetNav = dn; return;
   }
   const m = moodOf(entry.mood);
   const box = el('div', 'sh-entry'); box.style.setProperty('--mc', colorOf(entry.mood));
@@ -1074,10 +1132,12 @@ function openDay(k){
   box.append(tile, p);
   const body = [box];
   if (entry.updated) body.push(el('p', 'sh-note', fmtTime(entry.updated) + '에 남김'));
+  body.push(dn.nav);
   openSheet(fmtLong(k), body, [
     btn('수정', 'ghost', () => editDay(k)),
     btn('삭제', 'ghost danger', () => { if (confirm(`${fmtDay(k)} 기록을 삭제할까요?`)) { closeSheet(); removeEntry(k); } }),
   ]);
+  sheetNav = dn;
 }
 
 // ---------- 이번 주 ----------
@@ -1269,8 +1329,11 @@ function renderReport(){
 
   $('repCount').textContent = `${n}개`;
   $('repRate').textContent = `${elapsed ? Math.round(n / elapsed * 100) : 0}%`;
-  $('repTop').textContent = used[0] ? emojiOf(used[0]) : '–';
-  $('repTop').title = used[0] ? label(used[0]) : '';
+  $('repRateSub').textContent = `${elapsed}일 중 ${n}일`;
+  const tied = used.filter(id => counts[id] === counts[used[0]]);
+  $('repTop').textContent = tied.length ? tied.slice(0, 3).map(emojiOf).join('') : '–';
+  $('repTop').title = tied.map(label).join(', ');
+  $('repTopSub').textContent = !tied.length ? '' : tied.length > 1 ? `공동 1위 · ${counts[used[0]]}일씩` : `${moodOf(used[0])?.l || ''} · ${counts[used[0]]}일`;
   $('donutN').textContent = n;
 
   // 도넛: 감정별 비율
@@ -1303,8 +1366,11 @@ function renderReport(){
   let text;
   if (!n) text = isCur ? '아직 이번 달의 조각이 없어요. 오늘 하나 남겨 볼까요?' : '이 달에는 남긴 조각이 없어요.';
   else {
-    const parts = [`${isCur ? '이번 달' : `${m+1}월`}에는 ‘${label(used[0])}’ 조각이 가장 많았어요(${counts[used[0]]}개).`];
-    if (used[1]) parts.push(`‘${label(used[1])}’ 조각도 ${counts[used[1]]}개 있었고요.`);
+    const when = isCur ? '이번 달' : `${m+1}월`;
+    const parts = tied.length > 1
+      ? [`${when}에는 ${tied.map(id => `‘${label(id)}’`).join(', ')} 조각이 똑같이 가장 많았어요(${counts[used[0]]}개씩).`]
+      : [`${when}에는 ‘${label(used[0])}’ 조각이 가장 많았어요(${counts[used[0]]}개).`];
+    if (tied.length === 1 && used[1]) parts.push(`‘${label(used[1])}’ 조각도 ${counts[used[1]]}개 있었고요.`);
     if (n >= 3) { const top = wd.indexOf(Math.max(...wd)); parts.push(`${WDM[top]}요일에 가장 자주 기록했어요.`); }
     parts.push(isCur ? `작은 조각들이 모여 나만의 ${m+1}월이 만들어지고 있어요.` : `작은 조각들이 모여 나만의 ${m+1}월이 되었어요.`);
     text = parts.join(' ');
@@ -1347,34 +1413,42 @@ $('importFile').onchange = async e => {
   const conflicts = valid.filter(differs).length;
   if (!confirm(`백업에서 기록 ${valid.length}개를 찾았어요.${skipped ? `\n형식이 맞지 않는 ${skipped}개는 건너뛸게요.` : ''}\n가져올까요?`)) return;
   const overwrite = conflicts > 0 && confirm(`이미 있는 날짜 ${conflicts}개가 백업과 내용이 달라요.\n\n[확인] 백업 내용으로 바꾸기\n[취소] 더 최근에 고친 기록 남기기`);
-  writeJSON(SKEY, {at: Date.now(), data, moods});
   newMoods.forEach(m => moods.push({id: m.id, e: m.e, l: m.l.trim(), c: isHex(m.c) ? m.c : nextColor(), custom: true, hidden: !!m.hidden}));
   if (newMoods.length) persistMoods();
   let added = 0, changed = 0;
-  const now = Date.now();
+  const now = Date.now(), changes = [];
   valid.forEach(([k, v]) => {
     const cur = data[k];
     if (cur && !differs([k, v])) return;
     if (cur && !overwrite && (cur.updated || 0) >= v.updated) return;
-    data[k] = {mood: v.mood, text: v.text, updated: now}; delete tomb[k];
+    const after = {mood: v.mood, text: v.text, updated: now};
+    changes.push({k, before: cur || null, after});
+    data[k] = after; delete tomb[k];
     cur ? changed++ : added++; markDay(k);
   });
+  // 되돌리기용: 이번 가져오기로 바뀐 날짜만 기억해요 (그 뒤에 쓴 일기는 건드리지 않게)
+  if (changes.length || newMoods.length) writeJSON(SKEY, {at: now, changes, moods: newMoods.map(m => m.id)});
   persist(); writing = false; renderAll(); renderUndo();
   toast(added + changed ? `${added}개 추가${changed ? `, ${changed}개 바꿨어요` : '했어요'}` : '새로 가져올 기록이 없었어요', 2600);
 };
 function renderUndo(){ $('undoRow').hidden = !localStorage.getItem(SKEY); }
 $('undoImport').onclick = () => {
   const s = readJSON(SKEY, null);
-  if (!isObj(s) || !isObj(s.data)) { localStorage.removeItem(SKEY); renderUndo(); return; }
-  if (!confirm('백업을 가져오기 전 상태로 되돌릴까요?')) return;
-  const now = Date.now();
-  new Set([...Object.keys(data), ...Object.keys(s.data)]).forEach(k => {
-    const a = data[k], b = s.data[k];
-    if (a && !b) { delete data[k]; tomb[k] = now; markDay(k); }
-    else if (b && (!a || a.mood !== b.mood || a.text !== b.text)) { data[k] = {...b, updated: now}; delete tomb[k]; markDay(k); }
+  if (!isObj(s) || !Array.isArray(s.changes)) { localStorage.removeItem(SKEY); renderUndo(); toast('되돌릴 가져오기 기록이 없어요'); return; }
+  if (!confirm('백업으로 가져온 기록만 되돌릴까요?\n가져온 뒤에 새로 쓰거나 고친 기록은 그대로 둬요.')) return;
+  const now = Date.now(); let undone = 0, kept = 0;
+  s.changes.forEach(({k, before, after}) => {
+    const cur = data[k];
+    if (!cur || !after || cur.mood !== after.mood || cur.text !== after.text || (cur.updated || 0) !== after.updated) { kept++; return; }
+    if (before) data[k] = {...before, updated: now}; else { delete data[k]; tomb[k] = now; }
+    markDay(k); undone++;
   });
-  if (Array.isArray(s.moods) && s.moods.length) { moods = s.moods; persistMoods(); }
-  persist(); localStorage.removeItem(SKEY); renderAll(); renderUndo(); toast('가져오기 전으로 되돌렸어요');
+  const used = new Set(Object.values(data).map(e => e.mood));
+  const before = moods.length;
+  moods = moods.filter(m => !(s.moods || []).includes(m.id) || used.has(m.id));
+  if (moods.length !== before) persistMoods();
+  persist(); localStorage.removeItem(SKEY); renderAll(); renderUndo();
+  toast(`${undone}개를 되돌렸어요${kept ? ` · 그 뒤에 고친 ${kept}개는 그대로 뒀어요` : ''}`, 3000);
 };
 
 // ---------- 개인정보 안내 ----------
@@ -1391,16 +1465,27 @@ $('privacyBtn').onclick = () => {
 };
 
 // ---------- 모든 기록 지우기 ----------
-$('wipeBtn').onclick = () => {
+$('wipeBtn').onclick = async () => {
   const keys = Object.keys(data);
-  if (!keys.length) { toast('지울 기록이 없어요'); return; }
-  if (!confirm(`기록 ${keys.length}개를 모두 지울까요?\n${user ? '이 기기와 계정에서 모두 지워져요.' : '이 기기에서 지워져요.'}`)) return;
+  if (!keys.length && !user) { toast('지울 기록이 없어요'); return; }
+  if (!confirm(user ? '계정과 이 기기의 기록을 모두 지울까요?\n다른 기기에서도 지워져요.' : `기록 ${keys.length}개를 모두 지울까요?\n이 기기에서 지워져요.`)) return;
   if (!confirm('지운 기록은 되돌릴 수 없어요. 정말 지울까요?\n(필요하면 먼저 ‘백업 내보내기’를 해 두세요)')) return;
   const now = Date.now();
   keys.forEach(k => { tomb[k] = now; });
-  if (user) { const p = loadPending(); keys.forEach(k => { if (!p.days.includes(k)) p.days.push(k); }); savePending(p); flushSoon(); }
   data = {}; drafts = {}; writing = false; selected = today;
-  persist(); persistDrafts(); renderAll(); toast('모든 기록을 지웠어요');
+  localStorage.removeItem(SKEY); // 가져오기 되돌리기로 지운 기록이 살아나지 않게
+  persist(); persistDrafts(); renderAll(); renderUndo();
+  if (user && sb) {
+    // 이 기기에 아직 내려오지 않은 서버 기록까지 한 번에 '지움' 표시
+    const {error} = await sb.from('entries').update({deleted: true, mood: '-', text: '', updated_at: iso(now)}).eq('deleted', false);
+    if (error) {
+      console.warn('서버 기록 지우기 실패', error);
+      const p = loadPending(); keys.forEach(k => { if (!p.days.includes(k)) p.days.push(k); }); savePending(p); flushSoon();
+      toast('이 기기에서 지웠어요. 계정의 기록은 연결되면 지울게요', 3500); return;
+    }
+    const p = loadPending(); p.days = p.days.filter(k => !keys.includes(k)); savePending(p);
+  }
+  toast('모든 기록을 지웠어요');
 };
 
 // ---------- 계정 / 동기화 ----------
@@ -1420,8 +1505,17 @@ function markDay(k){ if (!user) return; const p = loadPending(); if (!p.days.inc
 function markMoods(){ if (!user) return; const p = loadPending(); p.moods = true; savePending(p); if (inFlight) inFlight.moods = true; flushSoon(); }
 function flushSoon(){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400); }
 
+let syncState = '';
 function setSync(state){
+  syncState = state;
   $('syncStatus').textContent = {ok: '☁️ 계정에 저장됨', busy: '올리는 중…', offline: '⚠️ 연결되면 다시 올릴게요'}[state] || '';
+  renderSyncNote();
+}
+// 완료 화면에 어디에 저장됐는지 보여 주기
+function renderSyncNote(){
+  const n = $('doneSync');
+  const txt = !user ? '📱 이 기기에 저장됐어요' : {busy: '☁️ 계정에 올리는 중…', offline: '⚠️ 이 기기에만 저장됐어요. 연결되면 계정에 올릴게요'}[syncState] || '☁️ 계정에도 저장됐어요';
+  n.textContent = txt; n.classList.toggle('warn', !!user && syncState === 'offline');
 }
 const iso = ms => new Date(ms || Date.now()).toISOString();
 function rowOf(k){
@@ -1657,6 +1751,26 @@ function closeOnboard(){
 $('obStart').onclick = () => { closeOnboard(); setPage('today'); };
 if (!localStorage.getItem(OBKEY) && !Object.keys(data).length && !/[?#&](code|access_token)=/.test(location.href)) $('onboard').hidden = false;
 
+// ---------- 화면 테마 (시스템·라이트·다크) ----------
+const THKEY = 'one-line-mood-diary-theme';
+const THEMES = {system: '시스템 설정', light: '라이트', dark: '다크'};
+const metaColors = [...document.querySelectorAll('meta[name=theme-color]')].map(m => [m, m.content]);
+function applyTheme(t){
+  if (!THEMES[t]) t = 'system';
+  if (t === 'system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = t;
+  metaColors.forEach(([m, c]) => { m.content = t === 'system' ? c : t === 'dark' ? '#16141c' : '#f8f6fb'; });
+  $('themeVal').textContent = THEMES[t];
+  return t;
+}
+let theme = applyTheme(localStorage.getItem(THKEY) || 'system');
+$('themeBtn').onclick = () => {
+  const order = Object.keys(THEMES);
+  theme = applyTheme(order[(order.indexOf(theme) + 1) % order.length]);
+  localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
+};
+const APP_VERSION = 'v7';
+$('appVer').textContent = `기분 조각 ${APP_VERSION} · 2026.12.16 업데이트`;
+
 // ---------- 전체 그리기 ----------
 function renderView(){ renderChips(); renderCalendar(); renderList(); renderReport(); renderWeek(); }
 function renderAll(){ renderEditor(); renderView(); }
@@ -1670,7 +1784,7 @@ function setTab(t){
 }
 $('tabCal').onclick = () => setTab('cal');
 $('tabList').onclick = () => setTab('list');
-renderAll(); renderUndo(); setPage('today');
+renderAll(); renderUndo(); renderSyncNote(); setPage('today');
 </script>
 </body>
 </html>

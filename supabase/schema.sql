@@ -52,3 +52,23 @@ as $$
 $$;
 revoke all on function public.delete_my_account() from public, anon;
 grant execute on function public.delete_my_account() to authenticated;
+
+-- (3차) 여러 기기에서 같은 날짜를 고칠 때: 더 오래된 수정이 늦게 도착해도 최신 기록을 덮지 않게 해요.
+create or replace function public.keep_newer()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  if new.updated_at < old.updated_at then
+    return null; -- 이미 더 최근 기록이 있으면 이번 수정은 무시
+  end if;
+  return new;
+end;
+$$;
+drop trigger if exists keep_newer on public.entries;
+create trigger keep_newer before update on public.entries
+  for each row execute function public.keep_newer();
+drop trigger if exists keep_newer on public.user_moods;
+create trigger keep_newer before update on public.user_moods
+  for each row execute function public.keep_newer();
