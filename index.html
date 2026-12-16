@@ -176,7 +176,7 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 .slot.has{background:color-mix(in srgb,var(--mc) 13%,var(--tint))}
 .slot.today{border-color:var(--accent)}
 .slot:disabled{cursor:default;opacity:.45}
-.week-total{margin:12px 2px 0;font-size:14px;color:var(--sub)}
+.week-total{margin:12px 2px 0;font-size:14px;line-height:1.6;color:var(--sub);text-align:center}
 .week-total b{color:var(--accent-ink)}
 
 /* ---------- 베타·체험·업데이트 ---------- */
@@ -1484,7 +1484,7 @@ function renderWeek(){
   const p = $('weekTotal'); p.innerHTML = '';
   if (!total) { p.textContent = '첫 번째 조각을 남겨 보세요.'; return; }
   p.append('지금까지 ', el('b', '', `${total}개`), '의 조각을 모았어요.');
-  if (s >= 2) p.append(` ${s}일째 이어서 모으는 중이에요.`);
+  if (s >= 2) p.append(el('br'), `${s}일째 이어서 모으는 중이에요.`);
 }
 
 // ---------- 달력 ----------
@@ -2343,7 +2343,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v17'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v18'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2583,6 +2583,7 @@ if (surveyDue()) $('foldHelp').setAttribute('aria-expanded', 'true');
 
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v18', '2026.12.16', ['이번 주 조각 문구를 두 줄 가운데 정렬로']],
   ['v17', '2026.12.16', ['이번 주 조각·목록의 캐릭터 크기와 줄을 가지런하게']],
   ['v16', '2026.12.16', ['공유 리포트 이미지의 칸 색도 더 옅게']],
   ['v15', '2026.12.16', ['캐릭터 뒤 색 칸을 더 옅게', '감정 추가에서 모든 이모지를 고를 수 있어요']],
