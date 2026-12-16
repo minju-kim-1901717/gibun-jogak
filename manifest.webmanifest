@@ -2,7 +2,7 @@
   "id": "./",
   "name": "기분 조각",
   "short_name": "기분 조각",
-  "description": "하루의 기분을 이모지 하나와 한 줄로 모아 두는 감정 일기",
+  "description": "하루의 기분을 감정 캐릭터 하나와 한 줄로 모아 두는 감정 일기",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",

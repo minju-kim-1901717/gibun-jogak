@@ -1,11 +1,12 @@
 // 기분 조각 서비스 워커: 인터넷이 없어도 앱이 열리게 화면 파일을 저장해 둬요.
 // 화면 파일을 바꿔 배포할 때는 VERSION 숫자를 올려 주세요.
-const VERSION = 'v13';
+const VERSION = 'v14';
 const SHELL = `gibun-shell-${VERSION}`;
 const RUNTIME = 'gibun-runtime';
 const SHELL_FILES = [
   './', './index.html', './config.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/favicon-32.png',
+  './chars/great.webp', './chars/good.webp', './chars/calm.webp', './chars/excited.webp', './chars/meh.webp', './chars/tired.webp', './chars/sad.webp', './chars/angry.webp', './chars/anxious.webp', './chars/proud.webp', './chars/lonely.webp', './chars/lucky.webp',
 ];
 
 self.addEventListener('install', e => {
