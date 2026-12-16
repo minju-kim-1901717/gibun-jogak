@@ -33,3 +33,21 @@ where created_at > now() - interval '7 days' group by code order by 2 desc;
 
 ## 파괴적인 테스트
 전체 삭제·계정 탈퇴는 일반 참가자에게 맡기지 말고 QA용 카카오 계정으로 따로 해 보세요.
+
+## 베타 마무리 설문 (v11)
+- 첫 기록(이미 쓰던 분은 v11 첫 실행) 14일 뒤, 오늘 화면을 열면 한 번 물어봐요. '나중에'는 3일 뒤 다시, '다시 묻지 않기'는 마이 메뉴에서만.
+- 마이 → '베타 마무리 설문 (3분)'에서 언제든 할 수 있어요 (2주가 지나면 NEW 표시).
+- 답은 `beta_survey` 테이블에 쌓여요 (쓰기만 가능, 읽기는 대시보드에서만). GA4 이벤트: `survey_prompt_view`, `survey_submit`.
+
+```sql
+-- 요약 (만족도 평균, NPS, 계속 쓸 비율)
+select count(*) as 응답,
+  round(avg(satisfaction), 2) as 만족도,
+  round(100.0 * (count(*) filter (where nps >= 9) - count(*) filter (where nps <= 6)) / nullif(count(*), 0)) as nps,
+  round(100.0 * count(*) filter (where keep_using = 'yes') / nullif(count(*), 0)) as 계속_쓸래요_퍼센트
+from public.beta_survey;
+-- 기능별 선택 수
+select f as 기능, count(*) from public.beta_survey, unnest(features) f group by f order by 2 desc;
+-- 주관식
+select created_at, liked, wished, contact from public.beta_survey order by created_at desc;
+```

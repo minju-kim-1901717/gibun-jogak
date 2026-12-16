@@ -197,6 +197,13 @@ body.demo{padding-top:52px}
 .fb .cats{display:flex;flex-wrap:wrap;gap:6px}
 .fb .env{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
 .fb .cnt{align-self:flex-end;font-size:12px;color:var(--muted);font-weight:600;margin-top:-8px}
+.fb .req{color:var(--accent-ink);font-weight:800}
+.fb .nps{display:grid;grid-template-columns:repeat(11,1fr);gap:4px}
+.fb .nps button{border:1.5px solid transparent;background:var(--fill);border-radius:10px;padding:8px 0;font:inherit;font-size:13px;font-weight:700;color:var(--sub);cursor:pointer}
+.fb .nps button[aria-pressed=true]{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.fb .nps-ends{display:flex;justify-content:space-between;font-size:11px;font-weight:600;color:var(--muted);margin-top:-2px}
+.fb .chips{display:flex;flex-wrap:wrap;gap:6px}
+.survey-intro{margin:0;font-size:15px;line-height:1.7;color:var(--sub)}
 .news h4{margin:14px 0 4px;font-size:15px}
 .news h4:first-child{margin-top:0}
 .news h4 small{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px}
@@ -371,6 +378,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
 
 /* ---------- 리포트 ---------- */
 .report{padding:24px 28px 26px}
+.rep-tabs{display:none}
+.rep-tabs .seg button{flex:1;padding:9px 0;font-size:15px}
 .rep-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
 .rep-head h2{flex:1}
 .rep-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -424,6 +433,9 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
 .sh-note{font-size:13px;color:var(--muted);margin:10px 4px 0}
 .sh-empty{margin:0;padding:22px 0 8px;text-align:center;color:var(--sub);font-size:15px}
 .sh-acts{display:flex;gap:8px;margin-top:16px}
+.sh-acts .sv-later{display:flex;gap:8px;width:100%}
+.sh-acts .sv-later button{flex:1}
+.sh-acts.col{flex-direction:column}
 .ghost{flex:1;min-height:48px;border:0;border-radius:16px;background:var(--fill);font-size:15px;font-weight:700;cursor:pointer;color:var(--text)}
 .ghost:hover{background:var(--accent-soft);color:var(--accent-ink)}
 .ghost.danger{color:var(--danger)}
@@ -500,6 +512,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
   .app{grid-template-columns:minmax(0,1fr);padding:16px 12px calc(96px + env(safe-area-inset-bottom));gap:14px}
   .side,.mainc{display:contents}
   [data-page].off{display:none}
+  .rep-tabs:not(.off){display:block}
+  [data-rep].rep-off{display:none}
   .card{border-radius:26px}
   .side .card{padding:22px 18px}
   .cal-head{padding:20px 12px 12px 20px;gap:6px}
@@ -644,6 +658,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <p class="card-title menu-title">기분 조각과 함께하기</p>
       <ul class="menu">
         <li id="betaRow" hidden><button id="betaBtn">베타테스트 안내<small>Beta</small></button></li>
+        <li id="surveyRow" hidden><button id="surveyBtn">베타 마무리 설문 (3분)<small id="surveyVal"></small></button></li>
         <li><button id="fbBtn">의견 보내기</button></li>
         <li><button id="bugBtn">오류 신고하기</button></li>
         <li><button id="newsBtn">업데이트 소식<small id="newsVal"></small></button></li>
@@ -681,7 +696,14 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       </div>
     </main>
 
-    <section class="card report" data-page="report">
+    <div class="rep-tabs" data-page="report">
+      <div class="seg" role="tablist" aria-label="리포트 기간">
+        <button role="tab" data-rep-go="week">주간</button>
+        <button role="tab" data-rep-go="month">월간</button>
+        <button role="tab" data-rep-go="year">연간</button>
+      </div>
+    </div>
+    <section class="card report" data-page="report" data-rep="month">
       <div class="rep-head">
         <h2 id="repTitle"></h2>
         <span class="nav">
@@ -704,7 +726,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <button class="ghost rep-share" id="repShare">이 달의 조각을 이미지로 저장하기</button>
     </section>
 
-    <section class="card report weekly" data-page="report">
+    <section class="card report weekly" data-page="report" data-rep="week">
       <div class="rep-head">
         <h2 id="wkTitle">이번 주 돌아보기</h2>
         <span class="nav">
@@ -718,7 +740,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
       <div class="rep-look"><p id="wkText"></p></div>
     </section>
 
-    <section class="card report mosaic" data-page="report">
+    <section class="card report mosaic" data-page="report" data-rep="year">
       <div class="rep-head">
         <h2 id="mzTitle"></h2>
         <span class="nav">
@@ -884,6 +906,17 @@ function moodTile(emoji, label, cls, color){
   b.append(el('span', '', emoji), el('em', '', label));
   return b;
 }
+
+// ---------- 리포트 기간 탭 (모바일: 주간·월간·연간 중 하나만 보여 줘요) ----------
+const RTKEY = 'one-line-mood-diary-report-tab';
+let repTab = ['week', 'month', 'year'].includes(localStorage.getItem(RTKEY)) ? localStorage.getItem(RTKEY) : 'month';
+function setRepTab(r){
+  repTab = r; localStorage.setItem(RTKEY, r);
+  document.querySelectorAll('[data-rep]').forEach(s => s.classList.toggle('rep-off', s.dataset.rep !== r));
+  document.querySelectorAll('[data-rep-go]').forEach(b => { const on = b.dataset.repGo === r; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+}
+document.querySelectorAll('[data-rep-go]').forEach(b => b.onclick = () => { setRepTab(b.dataset.repGo); if (isMobile()) window.scrollTo(0, 0); });
+setRepTab(repTab);
 
 // ---------- 화면 나누기 (모바일 아래 탭) ----------
 function setPage(p){
@@ -1183,6 +1216,7 @@ function save(){
   if (!demo) {
     track('diary_save');
     if (!localStorage.getItem(FSKEY)) { localStorage.setItem(FSKEY, '1'); track('first_diary_save'); }
+    if (!localStorage.getItem(BSKEY)) localStorage.setItem(BSKEY, String(Date.now()));
   }
 }
 $('saveBtn').onclick = save;
@@ -1206,7 +1240,7 @@ function editDay(k){
 // ---------- 바텀시트 ----------
 let sheetTimer, sheetReturn = null;
 function openSheet(title, body, acts = []){
-  clearTimeout(sheetTimer); sheetNav = null;
+  clearTimeout(sheetTimer); sheetNav = null; $('shActs').classList.remove('col');
   $('shTitle').textContent = title;
   $('shBody').replaceChildren(...body);
   $('shActs').replaceChildren(...acts);
@@ -1841,7 +1875,7 @@ $('privacyBtn').onclick = () => {
   const sec = (title, items) => { doc.append(el('h4', '', title)); const ul = el('ul'); items.forEach(t => ul.append(el('li', '', t))); doc.append(ul); };
   sec('기기에 저장되는 것', ['일기(감정·한 줄)와 감정 목록은 먼저 이 기기의 브라우저에 저장돼요.', '로그인하지 않으면 일기는 어떤 서버로도 보내지 않아요.', '브라우저 데이터를 지우면 기록도 사라지니 백업을 권해요.']);
   sec('카카오로 로그인하면', ['받는 정보: 닉네임(필수), 프로필 사진(선택). 계정 구분에만 쓰고 다른 곳에 쓰지 않아요.', '일기와 감정 목록은 Supabase 서버에 보관되고, 본인만 읽고 쓸 수 있도록 막혀 있어요.']);
-  sec('의견 보내기 · 오류 기록', ['의견을 보내면 적어 주신 내용, 만족도, 의견 종류, (선택) 답장 받을 이메일, 앱 버전, 기기·브라우저 종류가 저장돼요. 답장 이메일은 답장에만 쓰고 처리가 끝나면 지워요.', '앱에 오류가 나면 오류 코드, 짧은 오류 문구, 앱 버전, 기기·브라우저 종류만 자동으로 기록해요.', '두 경우 모두 일기 내용·감정 기록·로그인 정보는 담지 않아요.']);
+  sec('의견 보내기 · 오류 기록', ['의견을 보내면 적어 주신 내용, 만족도, 의견 종류, (선택) 답장 받을 이메일, 앱 버전, 기기·브라우저 종류가 저장돼요. 답장 이메일은 답장에만 쓰고 처리가 끝나면 지워요.', '앱에 오류가 나면 오류 코드, 짧은 오류 문구, 앱 버전, 기기·브라우저 종류만 자동으로 기록해요.', '베타 마무리 설문에 답하면 설문 답, (선택) 연락받을 이메일, 사용한 날 수, 기록 개수, 앱 버전, 기기·브라우저 종류가 저장돼요.', '모든 경우에 일기 내용·감정 기록·로그인 정보는 담지 않아요.']);
   sec('사용 통계', [GA4_ID ? '서비스를 더 낫게 만들려고 Google 애널리틱스로 ‘어떤 화면을 열고 무엇을 눌렀는지’만 익명으로 모아요.' : '지금은 사용 통계 도구를 쓰지 않아요. 나중에 쓰게 되면 이 안내와 업데이트 소식으로 먼저 알려 드려요.', '일기 글, 고른 감정, 검색어, 닉네임, 계정 정보는 보내지 않아요.', '마이 → ‘사용 통계·오류 보내기’에서 언제든 끌 수 있어요.']);
   sec('보관과 삭제', ['기록은 직접 지우거나 탈퇴할 때까지 보관해요.', '‘모든 기록 지우기’로 기록만, ‘계정 탈퇴’로 계정과 서버 기록을 모두 지울 수 있어요.', '백업 파일(.json·.txt)에는 일기가 암호화 없이 들어 있어요.']);
   sec('문의', ['마이 → ‘의견 보내기’로 남겨 주세요. 개인정보 관련 요청(열람·삭제 등)도 여기로 보내 주시면 처리해 드려요.']);
@@ -2187,7 +2221,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v10'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v11'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2197,7 +2231,10 @@ const FSKEY = 'one-line-mood-diary-first-saved';
 const ANKEY = 'one-line-mood-diary-stats-off';
 const FBKEY = 'one-line-mood-diary-feedback-at';
 const NWKEY = 'one-line-mood-diary-news-seen';
+const BSKEY = 'one-line-mood-diary-beta-start'; // 첫 기록(또는 v11 첫 실행) 시각 — 14일 뒤 설문
+const SVKEY = 'one-line-mood-diary-survey';     // {done, later, never}
 if (Object.keys(data).length && !localStorage.getItem(FSKEY)) localStorage.setItem(FSKEY, '1'); // 이미 쓰던 분은 '첫 기록'으로 세지 않기
+if (Object.keys(data).length && !localStorage.getItem(BSKEY)) localStorage.setItem(BSKEY, String(Date.now())); // 이미 쓰던 분은 지금부터 14일
 
 // 기기 정보 (오류 확인용, 일기와 무관)
 const ENV = (() => {
@@ -2309,8 +2346,104 @@ function copyFeedback(msg){
 $('fbBtn').onclick = () => openFeedback('usability');
 $('bugBtn').onclick = () => openFeedback('bug');
 
+// ---------- 베타 마무리 설문 (첫 기록 14일 뒤) ----------
+const SURVEY_DAYS = 14, SURVEY_SNOOZE_DAYS = 3, DAY_MS = 864e5;
+const SV_FEATURES = {today: '오늘 기록 남기기', calendar: '달력', timeline: '타임라인 목록', search: '검색·감정별 모아 보기', weekly: '주간 돌아보기',
+  monthly: '월간 리포트', mosaic: '1년 모자이크', share: '리포트 이미지 저장·공유', moods: '감정 이름·색 바꾸기', memo: '지난날의 조각'};
+const surveyState = () => readJSON(SVKEY, {}) || {};
+const betaDays = () => { const st = Number(localStorage.getItem(BSKEY)) || 0; return st ? Math.max(0, Math.floor((Date.now() - st) / DAY_MS)) : 0; };
+function surveyDue(){
+  const st = Number(localStorage.getItem(BSKEY)) || 0, sv = surveyState();
+  return BETA_MODE && !demo && !!st && Date.now() - st >= SURVEY_DAYS * DAY_MS && !sv.done && !sv.never;
+}
+function renderSurveyRow(){
+  const sv = surveyState();
+  $('surveyRow').hidden = !BETA_MODE || demo || !!sv.done || !localStorage.getItem(BSKEY);
+  $('surveyVal').textContent = surveyDue() ? 'NEW' : '';
+}
+function setSurveyState(patch){ localStorage.setItem(SVKEY, JSON.stringify({...surveyState(), ...patch})); renderSurveyRow(); }
+// 2주가 지나면 오늘 화면을 열었을 때 한 번 물어봐요 ('나중에'는 3일 뒤 다시, '다시 묻지 않기'는 마이 메뉴에서만)
+function maybeAskSurvey(){
+  if (!surveyDue() || writing || !$('sheet').hidden || document.activeElement === $('text')) return;
+  const sv = surveyState();
+  if (sv.later && Date.now() - sv.later < SURVEY_SNOOZE_DAYS * DAY_MS) return;
+  const p = el('p', 'survey-intro', `기분 조각과 함께한 지 ${betaDays()}일이 됐어요.\n그동안 어떠셨는지 3분만 들려주시면 정식 버전을 만드는 데 큰 힘이 돼요 💜`);
+  p.style.whiteSpace = 'pre-line';
+  const later = el('div', 'sv-later');
+  later.append(
+    btn('나중에', 'ghost', () => { setSurveyState({later: Date.now()}); closeSheet(); }),
+    btn('다시 묻지 않기', 'ghost', () => { setSurveyState({never: Date.now()}); closeSheet(); toast('마이 → ‘베타 마무리 설문’에서 언제든 할 수 있어요', 3000); }),
+  );
+  openSheet('베타 2주, 어떠셨어요?', [p], [btn('설문하기', 'primary wide', () => { closeSheet(); openSurvey(); }), later]);
+  $('shActs').classList.add('col');
+  track('survey_prompt_view');
+}
+function openSurvey(){
+  const form = el('div', 'fb');
+  const ans = {satisfaction: 0, nps: -1, features: new Set(), keep_using: '', app_wish: ''};
+  const lab = (t, req, ...kids) => { const l = el('label'); const h = el('span', '', t); if (req) h.append(el('span', 'req', ' *')); l.append(h, ...kids); return l; };
+  const check = () => { send.disabled = !(ans.satisfaction && ans.nps >= 0 && ans.keep_using); };
+  // 1. 만족도
+  const stars = el('div', 'stars'); stars.setAttribute('role', 'radiogroup'); stars.setAttribute('aria-label', '전체 만족도');
+  const paint = () => [...stars.children].forEach((b, i) => { b.classList.toggle('on', i < ans.satisfaction); b.setAttribute('aria-checked', String(i + 1 === ans.satisfaction)); });
+  for (let i = 1; i <= 5; i++) { const b = btn('★', '', () => { ans.satisfaction = i; paint(); check(); }); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `${i}점`); stars.append(b); }
+  // 2. 추천 의향 0~10
+  const nps = el('div', 'nps'); nps.setAttribute('role', 'radiogroup'); nps.setAttribute('aria-label', '추천 의향 0~10점');
+  for (let i = 0; i <= 10; i++) nps.append(btn(String(i), '', () => { ans.nps = i; [...nps.children].forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); check(); }));
+  [...nps.children].forEach(b => b.setAttribute('aria-pressed', 'false'));
+  const ends = el('div', 'nps-ends'); ends.append(el('span', '', '전혀 아니다'), el('span', '', '꼭 추천할래요'));
+  // 선택 칩 (하나 또는 여러 개)
+  const chips = (opts, multi, key) => {
+    const box = el('div', 'chips');
+    const draw = () => { box.innerHTML = ''; Object.entries(opts).forEach(([id, t]) => {
+      const on = multi ? ans[key].has(id) : ans[key] === id;
+      const c = btn(t, 'fchip all', () => { if (multi) { on ? ans[key].delete(id) : ans[key].add(id); } else ans[key] = on ? '' : id; draw(); check(); });
+      c.setAttribute('aria-pressed', String(on)); box.append(c); }); };
+    draw(); return box;
+  };
+  const area = (ph) => { const t = el('textarea'); t.rows = 3; t.maxLength = 500; t.placeholder = ph; return t; };
+  const liked = area('예: 한 줄이라 부담이 없었어요'), wished = area('예: 알림이 있으면 좋겠어요');
+  const mail = el('input'); mail.type = 'email'; mail.maxLength = 100; mail.autocomplete = 'email'; mail.placeholder = 'you@example.com';
+  const env = el('p', 'env', `함께 보내는 정보: 사용한 날 ${betaDays()}일 · 기록 ${Object.keys(data).length}개 · 앱 버전 ${APP_VERSION} · ${ENV.platform} · ${ENV.browser}\n일기 내용과 감정 기록은 보내지 않아요.`);
+  env.style.whiteSpace = 'pre-line';
+  form.append(
+    lab('1. 기분 조각, 전체적으로 얼마나 만족하셨나요?', true, stars),
+    lab('2. 친구에게 기분 조각을 추천할 마음이 얼마나 있나요?', true, nps, ends),
+    lab('3. 자주 쓰거나 좋았던 기능을 모두 골라 주세요.', false, chips(SV_FEATURES, true, 'features')),
+    lab('4. 베타가 끝나도 계속 쓸 생각이 있나요?', true, chips({yes: '계속 쓸래요', maybe: '아마도요', no: '잘 안 쓸 것 같아요'}, false, 'keep_using')),
+    lab('5. 앱스토어 앱으로 나오면 설치하실 건가요?', false, chips({install: '설치할래요', web: '지금처럼 웹으로 충분해요', unsure: '잘 모르겠어요'}, false, 'app_wish')),
+    lab('6. 좋았던 점', false, liked),
+    lab('7. 아쉬웠던 점이나 바라는 점', false, wished),
+    lab('소식·후속 인터뷰 연락을 받아도 괜찮다면 이메일 (선택)', false, mail),
+    env,
+  );
+  const send = btn('설문 보내기', 'primary wide', async () => {
+    const contact = mail.value.trim();
+    if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) { toast('이메일 형식을 확인해 주세요'); mail.focus(); return; }
+    if (!sb) { toast('지금은 보낼 수 없어요. 잠시 뒤 다시 시도해 주세요'); return; }
+    send.disabled = true; send.textContent = '보내는 중…';
+    const {error} = await sb.from('beta_survey').insert({
+      satisfaction: ans.satisfaction, nps: ans.nps, features: [...ans.features], keep_using: ans.keep_using, app_wish: ans.app_wish || null,
+      liked: liked.value.trim() || null, wished: wished.value.trim() || null, contact: contact || null,
+      days_used: Math.min(betaDays(), 3650), entry_count: Object.keys(data).length, app_version: APP_VERSION, ...ENV,
+    });
+    if (error) {
+      console.warn(error); send.textContent = '설문 보내기'; check();
+      toast(/too many/.test(error.message || '') ? '이미 설문을 보내 주셨어요. 고마워요 💜' : '보내지 못했어요. 연결을 확인하고 다시 시도해 주세요', 3500);
+      if (/too many/.test(error.message || '')) { setSurveyState({done: Date.now()}); closeSheet(); }
+      return;
+    }
+    setSurveyState({done: Date.now()}); track('survey_submit');
+    closeSheet(); toast('설문에 참여해 주셔서 고마워요 💜', 2800);
+  });
+  send.disabled = true;
+  openSheet('베타 마무리 설문', [form], [send]);
+}
+$('surveyBtn').onclick = openSurvey;
+
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v11', '2026.12.16', ['베타 마무리 설문: 첫 기록 2주 뒤 앱 안에서 3분 설문을 받아요']],
   ['v10', '2026.12.16', ['베타테스트를 시작해요 — 마이에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
   ['v9', '2026.12.16', ['주간 돌아보기, 1년을 한눈에 보는 365 모자이크', '오늘 화면에 ‘지난날의 조각’', '이 달의 조각을 이미지로 저장·공유', '감정을 고를 때마다 새로운 질문']],
   ['v8', '2026.12.16', ['목록이 달별 타임라인으로 바뀌었어요', '감정 여러 개로 모아 보기, 즐겨찾기 ⭐', '텍스트(.txt)로 내보내기']],
@@ -2419,6 +2552,7 @@ if ('serviceWorker' in navigator) {
 
 // ---------- 베타 표시 ----------
 $('betaTag').hidden = $('betaRow').hidden = $('obBeta').hidden = !BETA_MODE;
+renderSurveyRow();
 
 // ---------- 전체 그리기 ----------
 function renderView(){ renderChips(); renderCalendar(); renderList(); renderReport(); renderWeek(); renderWeekly(); renderMosaic(); renderMemo(); }
@@ -2435,6 +2569,7 @@ $('tabCal').onclick = () => { setTab('cal'); track('calendar_view'); };
 $('tabList').onclick = () => { setTab('list'); track('timeline_view'); };
 renderAll(); renderUndo(); renderSyncNote(); renderStats(); renderNewsDot(); setPage('today'); startGA();
 if (showOnboard) track('onboarding_view');
+else setTimeout(maybeAskSurvey, 1500);
 </script>
 </body>
 </html>
