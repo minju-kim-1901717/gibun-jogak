@@ -3,5 +3,7 @@
 // ⚠️ secret / service_role 키는 절대 여기에 넣지 마세요.
 window.GIBUN_CONFIG = {
   supabaseUrl: 'https://uqqjarhjlfyqfzkcovbu.supabase.co',
-  supabaseAnonKey: 'sb_publishable_ZOj9-D6Ms0lSjHMtEJIwkg_u_DxpRq8'
+  supabaseAnonKey: 'sb_publishable_ZOj9-D6Ms0lSjHMtEJIwkg_u_DxpRq8',
+  // GA4 측정 ID (예: 'G-XXXXXXXXXX'). 비워 두면 사용 통계를 모으지 않아요.
+  ga4Id: ''
 };

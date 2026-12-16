@@ -75,3 +75,73 @@ create trigger keep_newer before update on public.user_moods
 
 -- (C그룹) 즐겨찾기
 alter table public.entries add column if not exists favorite boolean not null default false;
+
+-- ============================================================
+-- (V10) 베타테스트: 의견 받기 · 오류 기록 · 서버 시간
+-- 사용자(로그인 여부와 상관없이)는 '쓰기'만 할 수 있고, 읽기는 운영자가 Supabase 대시보드에서만 해요.
+-- 일기 원문·감정·로그인 정보는 담지 않아요.
+-- ============================================================
+create table if not exists public.feedback (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  user_id uuid default auth.uid(),
+  category text not null check (category in ('usability','bug','design','feature','etc')),
+  rating smallint check (rating between 1 and 5),
+  message text not null check (char_length(message) between 1 and 1000),
+  contact text check (char_length(contact) <= 100),
+  app_version text check (char_length(app_version) <= 20),
+  platform text check (char_length(platform) <= 20),
+  browser text check (char_length(browser) <= 20),
+  display_mode text check (char_length(display_mode) <= 20),
+  status text not null default 'new' check (status in ('new','checked','done'))
+);
+alter table public.feedback enable row level security;
+revoke all on public.feedback from anon, authenticated;
+grant insert (category, rating, message, contact, app_version, platform, browser, display_mode) on public.feedback to anon, authenticated;
+drop policy if exists feedback_insert on public.feedback;
+create policy feedback_insert on public.feedback for insert to anon, authenticated
+  with check (status = 'new' and (user_id is null or user_id = auth.uid()));
+
+create table if not exists public.error_logs (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  code text not null check (char_length(code) <= 40),
+  message text check (char_length(message) <= 300),
+  app_version text check (char_length(app_version) <= 20),
+  platform text check (char_length(platform) <= 20),
+  browser text check (char_length(browser) <= 20),
+  display_mode text check (char_length(display_mode) <= 20)
+);
+alter table public.error_logs enable row level security;
+revoke all on public.error_logs from anon, authenticated;
+grant insert (code, message, app_version, platform, browser, display_mode) on public.error_logs to anon, authenticated;
+drop policy if exists error_logs_insert on public.error_logs;
+create policy error_logs_insert on public.error_logs for insert to anon, authenticated with check (true);
+
+-- 너무 많이 들어오면 막기 (스팸·반복 오류 방지)
+create or replace function public.limit_inserts()
+returns trigger language plpgsql security definer set search_path = '' as $$
+declare n int;
+begin
+  if tg_table_name = 'feedback' then
+    select count(*) into n from public.feedback where created_at > now() - interval '1 minute';
+    if n >= 20 then raise exception 'too many feedback' using errcode = 'P0001'; end if;
+    if auth.uid() is not null then
+      select count(*) into n from public.feedback where user_id = auth.uid() and created_at > now() - interval '10 minutes';
+      if n >= 5 then raise exception 'too many feedback' using errcode = 'P0001'; end if;
+    end if;
+  else
+    select count(*) into n from public.error_logs where created_at > now() - interval '1 minute';
+    if n >= 60 then return null; end if; -- 오류 기록은 조용히 건너뛰기
+  end if;
+  return new;
+end $$;
+drop trigger if exists limit_inserts on public.feedback;
+create trigger limit_inserts before insert on public.feedback for each row execute function public.limit_inserts();
+drop trigger if exists limit_inserts on public.error_logs;
+create trigger limit_inserts before insert on public.error_logs for each row execute function public.limit_inserts();
+
+-- 기기 시계가 틀려도 '더 최근 수정'을 바르게 가리도록 서버 시간을 알려 주는 함수
+create or replace function public.server_now() returns timestamptz language sql stable set search_path = '' as $$ select now() $$;
+revoke all on function public.server_now() from public;
+grant execute on function public.server_now() to anon, authenticated;

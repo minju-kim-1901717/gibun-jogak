@@ -175,6 +175,36 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 .week-total{margin:12px 2px 0;font-size:14px;color:var(--sub)}
 .week-total b{color:var(--accent-ink)}
 
+/* ---------- 베타·체험·업데이트 ---------- */
+.beta{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--accent-ink);background:var(--accent-soft);padding:3px 7px;border-radius:999px;transform:translateY(-1px)}
+.menu-title{margin:18px 0 4px}
+.sync-retry{font-size:12px;padding:0 0 0 4px}
+.ob-beta{margin:20px 0 0;padding:12px 14px;border-radius:16px;background:var(--accent-soft);font-size:13px;line-height:1.6;color:var(--sub);text-align:left}
+.ob-beta b{color:var(--accent-ink);margin-right:4px}
+.topbar{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;display:flex;align-items:center;gap:10px;
+  width:max-content;max-width:calc(100% - 20px);background:var(--text);color:var(--bg);font-size:13px;font-weight:600;padding:8px 8px 8px 16px;border-radius:999px;box-shadow:var(--shadow)}
+.topbar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar button{flex-shrink:0;border:0;border-radius:999px;background:var(--btn);color:#fff;font-size:13px;font-weight:700;padding:6px 12px;cursor:pointer}
+body.demo{padding-top:52px}
+.topbar.upd{top:auto;bottom:calc(90px + env(safe-area-inset-bottom))}
+.fb{display:flex;flex-direction:column;gap:14px}
+.fb label{font-size:13px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:6px}
+.fb textarea,.fb input{font:inherit;font-size:15px;color:var(--text);background:var(--fill);border:2px solid transparent;border-radius:14px;padding:10px 12px;outline:none;resize:vertical}
+.fb textarea:focus,.fb input:focus{border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:var(--card)}
+.fb .stars{display:flex;gap:4px}
+.fb .stars button{border:0;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--line);padding:2px}
+.fb .stars button.on{color:#e0a100}
+.fb .cats{display:flex;flex-wrap:wrap;gap:6px}
+.fb .env{margin:0;font-size:12px;color:var(--muted);line-height:1.6}
+.fb .cnt{align-self:flex-end;font-size:12px;color:var(--muted);font-weight:600;margin-top:-8px}
+.news h4{margin:14px 0 4px;font-size:15px}
+.news h4:first-child{margin-top:0}
+.news h4 small{font-size:12px;color:var(--muted);font-weight:600;margin-left:6px}
+.news ul{margin:0;padding-left:18px;font-size:14px;color:var(--sub);line-height:1.7}
+.faq details{border-radius:14px;background:var(--fill);padding:12px 14px;margin-bottom:8px}
+.faq summary{font-size:14.5px;font-weight:700;cursor:pointer}
+.faq p{margin:8px 0 0;font-size:14px;color:var(--sub);line-height:1.65}
+
 /* ---------- 지난날의 조각 ---------- */
 .memo .card-title{margin-bottom:10px}
 .memo-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -195,7 +225,8 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 .wk-lines b{flex-shrink:0;width:22px;color:var(--muted);font-size:13px}
 .wk-lines span{overflow-wrap:anywhere}
 .mz{display:grid;grid-template-columns:30px repeat(31,minmax(0,1fr));gap:2px;align-items:center}
-.mz .ml{font-size:11.5px;font-weight:700;color:var(--muted)}
+.mz .ml{font-size:11.5px;font-weight:700;color:var(--muted);border:0;background:none;padding:2px 0;text-align:left;cursor:pointer}
+.mz .ml:hover{color:var(--accent-ink)}
 .mz i{--mc:transparent;display:block;aspect-ratio:1;border-radius:2px;background:var(--fill)}
 .mz i.has{background:var(--mc);cursor:pointer}
 .mz i.no{visibility:hidden}
@@ -529,7 +560,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
 <body>
 <div class="app" id="app">
   <aside class="side">
-    <header class="brand"><img src="icons/icon-192.png" alt="">기분 조각<button class="install" id="installBtn" hidden>⬇︎ 앱 설치</button></header>
+    <header class="brand"><img src="icons/icon-192.png" alt="">기분 조각<span class="beta" id="betaTag" hidden>Beta</span><button class="install" id="installBtn" hidden>⬇︎ 앱 설치</button></header>
 
     <section class="card write" id="write" data-page="today">
       <p class="eyebrow" id="dayLabel"></p>
@@ -593,7 +624,7 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
           </button>
         </div>
         <div id="loggedIn" hidden>
-          <div class="me"><span class="avatar" id="avatar"></span><div><b id="nickname"></b><small id="syncStatus"></small></div></div>
+          <div class="me"><span class="avatar" id="avatar"></span><div><b id="nickname"></b><small id="syncStatus"></small> <button class="link sync-retry" id="syncRetry" hidden>다시 시도</button></div></div>
           <button class="link" id="logoutBtn">로그아웃</button>
         </div>
       </div>
@@ -605,10 +636,20 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
         <li><button id="importBtn">백업 가져오기</button></li>
         <li id="undoRow" hidden><button id="undoImport">가져오기 전으로 되돌리기</button></li>
         <li><button id="themeBtn">화면 테마<small id="themeVal"></small></button></li>
+        <li><button id="statsBtn">사용 통계·오류 보내기<small id="statsVal"></small></button></li>
         <li><button id="privacyBtn">개인정보 처리 안내</button></li>
-        <li><a href="https://github.com/minju-kim-1901717/gibun-jogak/issues" target="_blank" rel="noopener">문의하기</a></li>
         <li><button id="wipeBtn" class="danger">모든 기록 지우기</button></li>
         <li id="withdrawRow" hidden><button id="withdrawBtn" class="danger">계정 탈퇴</button></li>
+      </ul>
+      <p class="card-title menu-title">기분 조각과 함께하기</p>
+      <ul class="menu">
+        <li id="betaRow" hidden><button id="betaBtn">베타테스트 안내<small>Beta</small></button></li>
+        <li><button id="fbBtn">의견 보내기</button></li>
+        <li><button id="bugBtn">오류 신고하기</button></li>
+        <li><button id="newsBtn">업데이트 소식<small id="newsVal"></small></button></li>
+        <li><button id="faqBtn">자주 묻는 질문</button></li>
+        <li><button id="demoBtn">체험 모드로 둘러보기</button></li>
+        <li><button id="shareBtn">친구에게 공유하기</button></li>
       </ul>
       <p class="ver" id="appVer"></p>
       <input type="file" id="importFile" accept="application/json,.json" hidden>
@@ -718,9 +759,13 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
     <button class="primary wide" id="obStart">첫 번째 조각 남기기</button>
     <small>로그인 없이 바로 시작할 수 있어요.</small>
     <button class="link" id="obLogin" hidden>이미 기록이 있다면 카카오로 불러오기</button>
+    <button class="link" id="obDemo">기록이 쌓이면 어떻게 보이는지 먼저 둘러보기</button>
+    <p class="ob-beta" id="obBeta" hidden><b>Beta</b> 지금은 베타테스트 중이에요. 일부 기능이 바뀌거나 오류가 있을 수 있어요. 불편한 점은 마이 → ‘의견 보내기’로 알려 주세요.</p>
   </div>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="topbar" id="demoBar" hidden><span>🧪 체험 모드 · 저장되지 않아요</span><button id="demoExit">끝내기</button></div>
+<div class="topbar upd" id="updBar" hidden><span>새 버전이 준비됐어요</span><button id="updBtn">새로고침</button></div>
 
 <script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -777,11 +822,14 @@ const hashOf = s => [...s].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
 // ---------- 기기 저장 ----------
 function readJSON(k, fallback){ try { const v = JSON.parse(localStorage.getItem(k)); return v ?? fallback; } catch { return fallback; } }
 let storageWarnedAt = 0;
+let demo = false; // 체험 모드: 가짜 기록으로 둘러보기 (기기·서버 어디에도 저장하지 않음)
+const DEMO_SAFE = new Set();
 function writeJSON(k, v){
+  if (demo && !DEMO_SAFE.has(k)) return true;
   try { localStorage.setItem(k, JSON.stringify(v)); return true; }
   catch (e) {
     console.warn('기기 저장 실패', e);
-    if (Date.now() - storageWarnedAt > 5000) { storageWarnedAt = Date.now(); toast('기기에 저장하지 못했어요. 저장 공간을 확인해 주세요', 4000); }
+    if (Date.now() - storageWarnedAt > 5000) { storageWarnedAt = Date.now(); toast('기기에 저장하지 못했어요. 저장 공간을 확인해 주세요', 4000); logError('LOCAL_SAVE_FAILED', e?.name); }
     return false;
   }
 }
@@ -802,8 +850,12 @@ let drafts = isObj(readJSON(DKEY, {})) ? readJSON(DKEY, {}) : {};
 let moods = loadMoods();
 let moodsAt = Number(localStorage.getItem(MTKEY)) || 0;
 function persist(){ return writeJSON(KEY, data) && writeJSON(TKEY, tomb); }
+// 기기 시계가 몇 분씩 틀려 있어도 다른 기기와 '더 최근 수정'을 바르게 가리도록 서버 시간 기준으로 맞춰요.
+const CSKEY = 'one-line-mood-diary-clock-skew';
+let clockSkew = Number(localStorage.getItem(CSKEY)) || 0;
+const stamp = () => Date.now() + clockSkew;
 function persistDrafts(){ writeJSON(DKEY, drafts); }
-function persistMoods(){ moodsAt = Date.now(); writeJSON(MKEY, moods); localStorage.setItem(MTKEY, String(moodsAt)); markMoods(); }
+function persistMoods(){ moodsAt = stamp(); writeJSON(MKEY, moods); if (!demo) localStorage.setItem(MTKEY, String(moodsAt)); markMoods(); }
 
 const moodOf = id => moods.find(m => m.id === id);
 const emojiOf = id => moodOf(id)?.e || '❔';
@@ -842,6 +894,8 @@ function setPage(p){
     if (b.dataset.go === p) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
   });
   if (isMobile()) window.scrollTo(0, 0);
+  if (p === 'report') track('report_view');
+  if (p === 'record') track($('listView')?.hidden === false ? 'timeline_view' : 'calendar_view');
 }
 document.querySelectorAll('.tabbar button').forEach(b => b.onclick = () => {
   if (b.dataset.go === 'today' && selected !== today && !drafts[selected]) { selected = today; writing = false; renderEditor(); }
@@ -868,6 +922,7 @@ function renderMoods(focusPicked = false){
         box.querySelectorAll('.mood.on').forEach(x => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); });
         b.classList.add('on'); b.setAttribute('aria-pressed', 'true');
         promptNow.mood = null; // 누를 때마다 새 질문 (같은 감정을 다시 눌러도)
+        track('mood_select');
         saveDraft(); updateSaveBtn(); updatePlaceholder();   // 키보드는 올리지 않아요 (감정만 남겨도 되니까)
       };
     }
@@ -1106,7 +1161,7 @@ $('doneDel').onclick = () => { if (confirm(`${fmtDay(selected)} 기록을 삭제
 
 function removeEntry(k){
   const prev = data[k], prevTomb = tomb[k];
-  delete data[k]; tomb[k] = Date.now();
+  delete data[k]; tomb[k] = stamp();
   if (!persist()) { data[k] = prev; if (prevTomb) tomb[k] = prevTomb; else delete tomb[k]; return; }
   delete drafts[k]; persistDrafts(); markDay(k);
   if (k === selected) writing = false;
@@ -1115,7 +1170,7 @@ function removeEntry(k){
 function save(){
   if ($('saveBtn').disabled) return;
   const prev = data[selected], prevTomb = tomb[selected];
-  data[selected] = { mood: picked, text: cleanText($('text').value), updated: Date.now(), ...(prev?.fav ? {fav: true} : {}) };
+  data[selected] = { mood: picked, text: cleanText($('text').value), updated: stamp(), ...(prev?.fav ? {fav: true} : {}) };
   delete tomb[selected];
   if (!persist()) { // 기기에 저장하지 못했으면 완료 화면으로 넘어가지 않고 쓰던 내용을 그대로 둬요
     if (prev) data[selected] = prev; else delete data[selected];
@@ -1125,6 +1180,10 @@ function save(){
   delete drafts[selected];
   writing = false; $('text').blur();
   persistDrafts(); markDay(selected); renderAll();
+  if (!demo) {
+    track('diary_save');
+    if (!localStorage.getItem(FSKEY)) { localStorage.setItem(FSKEY, '1'); track('first_diary_save'); }
+  }
 }
 $('saveBtn').onclick = save;
 $('text').addEventListener('input', () => {
@@ -1237,7 +1296,7 @@ function openDay(k){
 
 function toggleFav(k, b){
   const prev = data[k]; if (!prev) return;
-  const next = {...prev, updated: Date.now()};
+  const next = {...prev, updated: stamp()};
   if (prev.fav) delete next.fav; else next.fav = true;
   data[k] = next;
   if (!persist()) { data[k] = prev; return; }
@@ -1345,7 +1404,7 @@ function monthKeys(){
 }
 
 // ---------- 찾기: 검색어·감정으로 모아 보기 ----------
-let query = '', filterMoods = new Set(), favOnly = false;
+let query = '', filterMoods = new Set(), favOnly = false, searchTracked = false;
 const filterOn = () => filterMoods.size > 0 || favOnly;
 const norm = s => s.toLowerCase().replace(/\s+/g, '');
 function matches(k){
@@ -1386,6 +1445,8 @@ function setFilter(id){
 }
 $('q').addEventListener('input', () => {
   query = $('q').value; $('qClear').hidden = !query;
+  if (query.trim() && !searchTracked) { searchTracked = true; track('search_used'); } // 검색어는 보내지 않아요
+  if (!query.trim()) searchTracked = false;
   if (query.trim()) setTab('list');
   listLimit = LIST_STEP; renderCalendar(); renderList();
 });
@@ -1569,7 +1630,9 @@ function renderMosaic(){
   const box = $('mz'); box.innerHTML = '';
   const counts = {}; let n = 0;
   for (let m = 0; m < 12; m++) {
-    box.appendChild(el('span', 'ml', `${m+1}월`));
+    const ml = el('button', 'ml', `${m+1}월`); ml.type = 'button'; ml.setAttribute('aria-label', `${y}년 ${m+1}월 달력 보기`);
+    ml.onclick = () => { view = new Date(y, m, 1); listLimit = LIST_STEP; renderView(); setTab('cal'); setPage('record'); };
+    box.appendChild(ml);
     const dim = new Date(y, m + 1, 0).getDate();
     for (let d = 1; d <= 31; d++) {
       const k = keyOf(new Date(y, m, d)), e = d <= dim ? data[k] : null;
@@ -1663,15 +1726,17 @@ async function reportImage(){
 }
 $('repShare').onclick = async () => {
   if (!monthKeys().length) { toast('이 달에는 아직 조각이 없어요'); return; }
-  const blob = await reportImage();
+  let blob;
+  try { blob = await reportImage(); if (!blob) throw new Error('empty'); }
+  catch (e) { logError('REPORT_EXPORT_FAILED', e?.name); toast('이미지를 만들지 못했어요', 2500); return; }
   const name = `기분조각-${view.getFullYear()}-${String(view.getMonth()+1).padStart(2, '0')}.png`;
   const file = new File([blob], name, {type: 'image/png'});
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({files: [file]})) {
-    try { await navigator.share({files: [file], title: '기분 조각'}); return; } catch (e) { if (e.name === 'AbortError') return; }
+    try { await navigator.share({files: [file], title: '기분 조각'}); track('report_share'); return; } catch (e) { if (e.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast('이미지를 저장했어요. 일기 글은 담기지 않아요', 3000);
+  track('report_share'); toast('이미지를 저장했어요. 일기 글은 담기지 않아요', 3000);
 };
 
 // ---------- 백업 ----------
@@ -1707,12 +1772,12 @@ $('exportTxt').onclick = () => {
   a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast('텍스트 파일로 저장했어요');
 };
-$('importBtn').onclick = () => $('importFile').click();
+$('importBtn').onclick = () => { if (demo) { toast('체험 모드에서는 쓸 수 없어요'); return; } $('importFile').click(); };
 $('importFile').onchange = async e => {
   const file = e.target.files[0]; e.target.value = '';
   if (!file) return;
   let obj;
-  try { obj = JSON.parse(await file.text()); } catch { alert('백업 파일을 읽지 못했어요. 기분 조각에서 내보낸 .json 파일인지 확인해 주세요.'); return; }
+  try { obj = JSON.parse(await file.text()); } catch { logError('BACKUP_IMPORT_FAILED', 'parse'); alert('백업 파일을 읽지 못했어요. 기분 조각에서 내보낸 .json 파일인지 확인해 주세요.'); return; }
   const entries = isObj(obj) && isObj(obj.entries) ? obj.entries : obj; // 예전 형식도 지원
   if (!isObj(entries)) { alert('올바른 백업 파일이 아니에요.'); return; }
   const seen = new Set();
@@ -1735,7 +1800,7 @@ $('importFile').onchange = async e => {
   newMoods.forEach(m => moods.push({id: m.id, e: m.e, l: m.l.trim(), c: isHex(m.c) ? m.c : nextColor(), custom: true, hidden: !!m.hidden}));
   if (newMoods.length) persistMoods();
   let added = 0, changed = 0;
-  const now = Date.now(), changes = [];
+  const now = stamp(), changes = [];
   valid.forEach(([k, v]) => {
     const cur = data[k];
     if (cur && !differs([k, v])) return;
@@ -1755,7 +1820,7 @@ $('undoImport').onclick = () => {
   const s = readJSON(SKEY, null);
   if (!isObj(s) || !Array.isArray(s.changes)) { localStorage.removeItem(SKEY); renderUndo(); toast('되돌릴 가져오기 기록이 없어요'); return; }
   if (!confirm('백업으로 가져온 기록만 되돌릴까요?\n가져온 뒤에 새로 쓰거나 고친 기록은 그대로 둬요.')) return;
-  const now = Date.now(); let undone = 0, kept = 0;
+  const now = stamp(); let undone = 0, kept = 0;
   s.changes.forEach(({k, before, after}) => {
     const cur = data[k];
     if (!cur || !after || cur.mood !== after.mood || cur.text !== after.text || (cur.updated || 0) !== after.updated) { kept++; return; }
@@ -1774,35 +1839,33 @@ $('undoImport').onclick = () => {
 $('privacyBtn').onclick = () => {
   const doc = el('div', 'doc');
   const sec = (title, items) => { doc.append(el('h4', '', title)); const ul = el('ul'); items.forEach(t => ul.append(el('li', '', t))); doc.append(ul); };
-  sec('기기에 저장되는 것', ['일기(감정·한 줄)와 감정 목록은 먼저 이 기기의 브라우저에 저장돼요.', '로그인하지 않으면 어떤 서버로도 보내지 않아요.', '브라우저 데이터를 지우면 기록도 사라지니 백업을 권해요.']);
-  sec('카카오로 로그인하면', ['받는 정보: 닉네임(필수), 프로필 사진·이메일(선택). 이메일은 계정 구분에만 쓰고 화면에 표시하지 않아요.', '일기와 감정 목록은 Supabase 서버에 보관되고, 본인만 읽고 쓸 수 있도록 막혀 있어요.', '광고나 분석 도구로 일기 내용을 보내지 않아요.']);
-  sec('보관과 삭제', ['기록은 직접 지우거나 탈퇴할 때까지 보관해요.', '‘모든 기록 지우기’로 기록만, ‘계정 탈퇴’로 계정과 서버 기록을 모두 지울 수 있어요.', '백업 파일(.json)에는 일기가 암호화 없이 들어 있어요.']);
-  doc.append(el('h4', '', '문의'));
-  const p = el('p'); const a = el('a', '', 'GitHub 이슈'); a.href = 'https://github.com/minju-kim-1901717/gibun-jogak/issues'; a.target = '_blank'; a.rel = 'noopener';
-  p.append(a, '로 남겨 주세요.'); doc.append(p);
-  openSheet('개인정보 처리 안내', [doc]);
+  sec('기기에 저장되는 것', ['일기(감정·한 줄)와 감정 목록은 먼저 이 기기의 브라우저에 저장돼요.', '로그인하지 않으면 일기는 어떤 서버로도 보내지 않아요.', '브라우저 데이터를 지우면 기록도 사라지니 백업을 권해요.']);
+  sec('카카오로 로그인하면', ['받는 정보: 닉네임(필수), 프로필 사진(선택). 계정 구분에만 쓰고 다른 곳에 쓰지 않아요.', '일기와 감정 목록은 Supabase 서버에 보관되고, 본인만 읽고 쓸 수 있도록 막혀 있어요.']);
+  sec('의견 보내기 · 오류 기록', ['의견을 보내면 적어 주신 내용, 만족도, 의견 종류, (선택) 답장 받을 이메일, 앱 버전, 기기·브라우저 종류가 저장돼요. 답장 이메일은 답장에만 쓰고 처리가 끝나면 지워요.', '앱에 오류가 나면 오류 코드, 짧은 오류 문구, 앱 버전, 기기·브라우저 종류만 자동으로 기록해요.', '두 경우 모두 일기 내용·감정 기록·로그인 정보는 담지 않아요.']);
+  sec('사용 통계', [GA4_ID ? '서비스를 더 낫게 만들려고 Google 애널리틱스로 ‘어떤 화면을 열고 무엇을 눌렀는지’만 익명으로 모아요.' : '지금은 사용 통계 도구를 쓰지 않아요. 나중에 쓰게 되면 이 안내와 업데이트 소식으로 먼저 알려 드려요.', '일기 글, 고른 감정, 검색어, 닉네임, 계정 정보는 보내지 않아요.', '마이 → ‘사용 통계·오류 보내기’에서 언제든 끌 수 있어요.']);
+  sec('보관과 삭제', ['기록은 직접 지우거나 탈퇴할 때까지 보관해요.', '‘모든 기록 지우기’로 기록만, ‘계정 탈퇴’로 계정과 서버 기록을 모두 지울 수 있어요.', '백업 파일(.json·.txt)에는 일기가 암호화 없이 들어 있어요.']);
+  sec('문의', ['마이 → ‘의견 보내기’로 남겨 주세요. 개인정보 관련 요청(열람·삭제 등)도 여기로 보내 주시면 처리해 드려요.']);
+  doc.append(el('p', 'sh-note', '시행일: 2026년 12월 16일 · 운영: 기분 조각'));
+  openSheet('개인정보 처리 안내', [doc], [btn('의견 보내기', 'ghost', () => openFeedback('etc'))]);
 };
 
 // ---------- 모든 기록 지우기 ----------
 $('wipeBtn').onclick = async () => {
+  if (demo) { toast('체험 모드에서는 쓸 수 없어요'); return; }
   const keys = Object.keys(data);
   if (!keys.length && !user) { toast('지울 기록이 없어요'); return; }
   if (!confirm(user ? '계정과 이 기기의 기록을 모두 지울까요?\n다른 기기에서도 지워져요.' : `기록 ${keys.length}개를 모두 지울까요?\n이 기기에서 지워져요.`)) return;
   if (!confirm('지운 기록은 되돌릴 수 없어요. 정말 지울까요?\n(필요하면 먼저 ‘백업 내보내기’를 해 두세요)')) return;
-  const now = Date.now();
+  const now = stamp();
   keys.forEach(k => { tomb[k] = now; });
   data = {}; drafts = {}; writing = false; selected = today;
   localStorage.removeItem(SKEY); // 가져오기 되돌리기로 지운 기록이 살아나지 않게
   persist(); persistDrafts(); renderAll(); renderUndo();
   if (user && sb) {
-    // 이 기기에 아직 내려오지 않은 서버 기록까지 한 번에 '지움' 표시
-    const {error} = await sb.from('entries').update({deleted: true, mood: '-', text: '', updated_at: iso(now)}).eq('deleted', false);
-    if (error) {
-      console.warn('서버 기록 지우기 실패', error);
-      const p = loadPending(); keys.forEach(k => { if (!p.days.includes(k)) p.days.push(k); }); savePending(p); flushSoon();
-      toast('이 기기에서 지웠어요. 계정의 기록은 연결되면 지울게요', 3500); return;
-    }
-    const p = loadPending(); p.days = p.days.filter(k => !keys.includes(k)); savePending(p);
+    // 서버에만 있는 기록까지 지우는 요청을 대기열에 남겨요. 연결이 끊겨 있어도 다음에 연결되면 마저 지워요.
+    const p = loadPending(); p.wipeAt = now; p.days = p.days.filter(k => !keys.includes(k)); savePending(p);
+    await flush();
+    if (loadPending().wipeAt) { toast('이 기기에서 지웠어요. 계정의 기록은 연결되면 마저 지울게요', 3500); return; }
   }
   toast('모든 기록을 지웠어요');
 };
@@ -1816,25 +1879,32 @@ try {
   if (cfg.supabaseUrl && cfg.supabaseAnonKey && window.supabase) sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
 } catch (e) { console.warn('Supabase 연결 설정 오류', e); }
 
-const emptyPending = () => ({days: [], moods: false});
+const emptyPending = () => ({days: [], moods: false, wipeAt: 0});
 function loadPending(){ const p = readJSON(PKEY, null); return isObj(p) && Array.isArray(p.days) ? p : emptyPending(); }
 function savePending(p){ writeJSON(PKEY, p); }
-function hasPending(){ const p = loadPending(); return p.days.length > 0 || p.moods; }
-function markDay(k){ if (!user) return; const p = loadPending(); if (!p.days.includes(k)) p.days.push(k); savePending(p); inFlight?.days.add(k); flushSoon(); }
-function markMoods(){ if (!user) return; const p = loadPending(); p.moods = true; savePending(p); if (inFlight) inFlight.moods = true; flushSoon(); }
+function hasPending(){ const p = loadPending(); return p.days.length > 0 || p.moods || !!p.wipeAt; }
+function markDay(k){ if (!user || demo) return; const p = loadPending(); if (!p.days.includes(k)) p.days.push(k); savePending(p); inFlight?.days.add(k); flushSoon(); }
+function markMoods(){ if (!user || demo) return; const p = loadPending(); p.moods = true; savePending(p); if (inFlight) inFlight.moods = true; flushSoon(); }
 function flushSoon(){ clearTimeout(flushTimer); flushTimer = setTimeout(flush, 400); }
 
 let syncState = '';
 function setSync(state){
   syncState = state;
-  $('syncStatus').textContent = {ok: '☁️ 계정에 저장됨', busy: '올리는 중…', offline: '⚠️ 연결되면 다시 올릴게요'}[state] || '';
+  const pend = state === 'ok' && hasPending();
+  $('syncStatus').textContent = pend ? '올리는 중…' : {ok: '☁️ 계정에 저장됨', busy: '올리는 중…', offline: '⚠️ 계정에 올리지 못했어요'}[state] || '';
+  $('syncRetry').hidden = state !== 'offline';
   renderSyncNote();
 }
 // 완료 화면에 어디에 저장됐는지 보여 주기
 function renderSyncNote(){
-  const n = $('doneSync');
-  const txt = !user ? '📱 이 기기에 저장됐어요' : {busy: '☁️ 계정에 올리는 중…', offline: '⚠️ 이 기기에만 저장됐어요. 연결되면 계정에 올릴게요'}[syncState] || '☁️ 계정에도 저장됐어요';
-  n.textContent = txt; n.classList.toggle('warn', !!user && syncState === 'offline');
+  const n = $('doneSync'); n.innerHTML = '';
+  if (demo) { n.textContent = '🧪 체험 모드라 저장되지 않아요'; n.classList.remove('warn'); return; }
+  // 서버가 '받았다'고 답한 뒤에만 '계정에도 저장됐어요'라고 보여 줘요.
+  const waiting = user && (syncState === 'busy' || loadPending().days.includes(selected));
+  const off = user && syncState === 'offline';
+  n.textContent = !user ? '📱 이 기기에 저장됐어요' : off ? '⚠️ 이 기기에만 저장됐어요 ' : waiting ? '☁️ 계정에 올리는 중…' : '☁️ 계정에도 저장됐어요';
+  if (off) n.append(btn('다시 시도', 'link', () => syncAll()));
+  n.classList.toggle('warn', !!off);
 }
 const iso = ms => new Date(ms || Date.now()).toISOString();
 function rowOf(k){
@@ -1845,12 +1915,18 @@ function rowOf(k){
 
 // 바뀐 기록만 서버에 올리기. 올리기에 성공한 것만 대기열에서 빼요.
 async function flush(){
-  if (!sb || !user || syncing) return;
+  if (!sb || !user || syncing || demo) return;
   const p = loadPending();
-  if (!p.days.length && !p.moods) { setSync('ok'); return; }
+  if (!p.days.length && !p.moods && !p.wipeAt) { setSync('ok'); return; }
   syncing = true; setSync('busy'); inFlight = {days: new Set(), moods: false};
   let ok = false;
   try {
+    if (p.wipeAt) { // '모든 기록 지우기'를 연결이 끊긴 채로 했다면 지금 서버에서도 지워요 (그 뒤에 쓴 기록은 남겨요)
+      const {error} = await sb.from('entries').update({deleted: true, mood: '-', text: '', favorite: false, updated_at: iso(p.wipeAt)})
+        .eq('deleted', false).lt('updated_at', iso(p.wipeAt));
+      if (error) throw error;
+      const cur = loadPending(); if (cur.wipeAt === p.wipeAt) cur.wipeAt = 0; savePending(cur);
+    }
     const rows = p.days.map(rowOf).filter(Boolean);
     for (let i = 0; i < rows.length; i += 500) {
       const {error} = await sb.from('entries').upsert(rows.slice(i, i + 500)); if (error) throw error;
@@ -1865,7 +1941,7 @@ async function flush(){
     savePending(cur);
     ok = true; clearTimeout(retryTimer); setSync('ok');
   } catch (e) {
-    setSync('offline'); console.warn('동기화 실패', e);
+    setSync('offline'); console.warn('동기화 실패', e); logError('SYNC_FAILED', e?.code || e?.name); track('sync_error');
     clearTimeout(retryTimer); retryTimer = setTimeout(flush, 30000);
   } finally {
     syncing = false; inFlight = null;
@@ -1875,9 +1951,12 @@ async function flush(){
 
 // 로그인했을 때·앱으로 돌아왔을 때: 서버 기록과 이 기기 기록을 합치기
 async function syncAll(){
-  if (!sb || !user || syncing) return;
+  if (!sb || !user || syncing || demo) return;
   syncing = true; setSync('busy'); lastSync = Date.now();
   try {
+    // 서버 시계와 이 기기 시계의 차이 재기
+    const t0 = Date.now(); const {data: sn, error: se} = await sb.rpc('server_now'); const t1 = Date.now();
+    if (!se && sn) { const sk = Date.parse(sn) - (t0 + t1) / 2; if (Number.isFinite(sk) && t1 - t0 < 3000) { clockSkew = Math.abs(sk) > 1000 ? Math.round(sk) : 0; localStorage.setItem(CSKEY, String(clockSkew)); } }
     const owner = localStorage.getItem(OKEY);
     if (owner && owner !== user.id) { // 다른 계정의 기록이 남아 있으면 섞지 않기
       data = {}; tomb = {}; drafts = {}; moods = DEFAULT_MOODS.map(m => ({...m})); moodsAt = 0; savePending(emptyPending()); persistDrafts();
@@ -1911,6 +1990,7 @@ async function syncAll(){
       const k = r.day, t = Date.parse(r.updated_at) || 0;
       seen.add(k);
       const lt = data[k]?.updated ?? tomb[k] ?? 0;
+      if (p.wipeAt && !r.deleted && t < p.wipeAt) { if (!data[k]) tomb[k] = Math.max(tomb[k] || 0, p.wipeAt); continue; } // 지우기 전 기록은 되살리지 않기
       if (t > lt) {
         if (r.deleted) { delete data[k]; tomb[k] = t; }
         else { data[k] = {mood: r.mood, text: r.text || '', updated: t, ...(r.favorite ? {fav: true} : {})}; delete tomb[k]; }
@@ -1922,7 +2002,7 @@ async function syncAll(){
     persist(); writeJSON(MKEY, moods); localStorage.setItem(MTKEY, String(moodsAt));
     renderAll();
   } catch (e) {
-    setSync('offline'); console.warn('불러오기 실패', e);
+    setSync('offline'); console.warn('불러오기 실패', e); logError('SYNC_FAILED', e?.code || e?.name); track('sync_error');
     syncing = false; return;
   }
   syncing = false;
@@ -1953,11 +2033,13 @@ function setUser(u){
 }
 async function kakaoLogin(){
   localStorage.setItem(OBKEY, '1');
+  if (demo) exitDemo();
+  track('login_start'); sessionStorage.setItem('gibun-login', '1');
   const {error} = await sb.auth.signInWithOAuth({
     provider: 'kakao',
     options: {redirectTo: location.origin + location.pathname, scopes: 'profile_nickname profile_image'},
   });
-  if (error) { toast('로그인을 시작하지 못했어요'); console.warn(error); }
+  if (error) { toast('로그인을 시작하지 못했어요'); console.warn(error); logError('AUTH_FAILED', error.name); }
 }
 
 if (sb) {
@@ -1968,7 +2050,10 @@ if (sb) {
     setUser(session?.user);
     if (user) closeOnboard();
     if (user && user.id !== prev) setTimeout(syncAll, 0); // 콜백 안에서 바로 요청하지 않기 (Supabase 권장)
+    if (user && sessionStorage.getItem('gibun-login')) { sessionStorage.removeItem('gibun-login'); track('login_complete'); }
   });
+  if (/[?#&]error(_description)?=/.test(location.href)) { logError('AUTH_FAILED', new URLSearchParams(location.hash.slice(1) || location.search).get('error') || 'oauth'); toast('로그인하지 못했어요. 다시 시도해 주세요', 3000); }
+  $('syncRetry').onclick = () => syncAll();
   $('kakaoLogin').onclick = kakaoLogin;
   $('obLogin').onclick = kakaoLogin;
   $('logoutBtn').onclick = async () => {
@@ -1992,6 +2077,18 @@ if (sb) {
     if (document.visibilityState === 'visible' && user && Date.now() - lastSync > 60000) syncAll();
   });
 }
+
+// ---------- 여러 탭에서 동시에 열었을 때: 다른 탭에서 바뀐 기록 반영 ----------
+window.addEventListener('storage', e => {
+  if (demo || ![KEY, TKEY, DKEY, MKEY, MTKEY].includes(e.key)) return;
+  const keep = writing && document.activeElement === $('text') ? $('text').value : null;
+  data = loadData();
+  tomb = isObj(readJSON(TKEY, {})) ? readJSON(TKEY, {}) : {};
+  drafts = isObj(readJSON(DKEY, {})) ? readJSON(DKEY, {}) : {};
+  moods = loadMoods(); moodsAt = Number(localStorage.getItem(MTKEY)) || 0;
+  renderAll();
+  if (keep != null) { $('text').value = keep; }
+});
 
 // ---------- 자정이 지나면 오늘 날짜 바꾸기 ----------
 function checkToday(){
@@ -2030,7 +2127,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 // ---------- 앱 설치 (PWA) ----------
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => console.warn('서비스 워커 등록 실패', e)));
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(e => { console.warn('서비스 워커 등록 실패', e); logError('SW_UPDATE_FAILED', e?.name); }));
 }
 (() => {
   const ua = navigator.userAgent;
@@ -2044,6 +2141,7 @@ if ('serviceWorker' in navigator) {
   window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; b.hidden = false; });
   window.addEventListener('appinstalled', () => { b.hidden = true; deferred = null; toast('홈 화면에 설치했어요 🎉'); });
   b.onclick = async () => {
+    track('install_click');
     if (kakaoInApp) { // 카카오톡 안의 브라우저에서는 설치가 안 돼서 기본 브라우저로 열기
       location.href = 'kakaotalk://web/openExternal?url=' + encodeURIComponent(location.href);
       return;
@@ -2067,8 +2165,9 @@ function closeOnboard(){
   o.classList.add('bye');
   setTimeout(() => { o.hidden = true; o.classList.remove('bye'); }, 300);
 }
-$('obStart').onclick = () => { closeOnboard(); setPage('today'); };
-if (!localStorage.getItem(OBKEY) && !Object.keys(data).length && !/[?#&](code|access_token)=/.test(location.href)) $('onboard').hidden = false;
+$('obStart').onclick = () => { closeOnboard(); setPage('today'); track('onboarding_complete'); };
+const showOnboard = !localStorage.getItem(OBKEY) && !Object.keys(data).length && !/[?#&](code|access_token)=/.test(location.href);
+if (showOnboard) $('onboard').hidden = false;
 
 // ---------- 화면 테마 (시스템·라이트·다크) ----------
 const THKEY = 'one-line-mood-diary-theme';
@@ -2087,8 +2186,232 @@ $('themeBtn').onclick = () => {
   theme = applyTheme(order[(order.indexOf(theme) + 1) % order.length]);
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
-const APP_VERSION = 'v9';
-$('appVer').textContent = `기분 조각 ${APP_VERSION} · 2026.12.16 업데이트`;
+const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
+const APP_VERSION = 'v10'; // sw.js의 VERSION과 같게 맞춰 주세요
+$('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
+
+// ============================================================
+// 베타테스트 운영 (V10)
+// ============================================================
+const FSKEY = 'one-line-mood-diary-first-saved';
+const ANKEY = 'one-line-mood-diary-stats-off';
+const FBKEY = 'one-line-mood-diary-feedback-at';
+const NWKEY = 'one-line-mood-diary-news-seen';
+if (Object.keys(data).length && !localStorage.getItem(FSKEY)) localStorage.setItem(FSKEY, '1'); // 이미 쓰던 분은 '첫 기록'으로 세지 않기
+
+// 기기 정보 (오류 확인용, 일기와 무관)
+const ENV = (() => {
+  const ua = navigator.userAgent;
+  const platform = /iphone|ipod/i.test(ua) ? 'iPhone' : /ipad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) ? 'iPad'
+    : /android/i.test(ua) ? 'Android' : /mac/i.test(ua) ? 'Mac' : /win/i.test(ua) ? 'Windows' : 'etc';
+  const browser = /KAKAOTALK/i.test(ua) ? 'KakaoTalk' : /SamsungBrowser/i.test(ua) ? 'Samsung' : /NAVER/i.test(ua) ? 'Naver' : /Edg\//.test(ua) ? 'Edge'
+    : /Firefox|FxiOS/.test(ua) ? 'Firefox' : /Chrome|CriOS/.test(ua) ? 'Chrome' : /Safari/.test(ua) ? 'Safari' : 'etc';
+  const display_mode = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true ? 'pwa' : 'web';
+  return {platform, browser, display_mode};
+})();
+const statsOn = () => localStorage.getItem(ANKEY) !== '1';
+
+// ---------- 사용 통계 (GA4) ----------
+// config.js에 ga4Id를 넣으면 켜져요. 일기 글·감정 종류·검색어·닉네임·계정 정보는 보내지 않고 '무엇을 눌렀는지'만 보내요.
+const GA4_ID = /^G-[A-Z0-9]{4,}$/.test(cfg.ga4Id || '') ? cfg.ga4Id : '';
+let gaReady = false;
+function startGA(){
+  if (!GA4_ID || gaReady || !statsOn()) return;
+  gaReady = true;
+  window.dataLayer = window.dataLayer || [];
+  window.gtag = function(){ dataLayer.push(arguments); };
+  gtag('js', new Date());
+  gtag('config', GA4_ID, {allow_google_signals: false, allow_ad_personalization_signals: false, app_version: APP_VERSION, display_mode: ENV.display_mode});
+  const sc = document.createElement('script'); sc.async = true; sc.src = `https://www.googletagmanager.com/gtag/js?id=${GA4_ID}`; document.head.appendChild(sc);
+}
+const tracked = new Set();
+function track(name){
+  if (!gaReady || demo || !statsOn() || typeof gtag !== 'function') return;
+  if (/_view$/.test(name)) { if (tracked.has(name)) return; tracked.add(name); } // 화면 보기는 한 번만
+  gtag('event', name);
+}
+
+// ---------- 오류 자동 기록 ----------
+// 오류 코드·짧은 오류 문구·앱 버전·기기 종류만 보내요. 일기·감정·저장된 데이터·로그인 정보는 보내지 않아요.
+const sentErrors = new Set();
+function logError(code, msg){
+  try {
+    if (!sb || !statsOn() || sentErrors.size >= 15) return;
+    const m = String(msg ?? '').replace(/(["'`]).*?\1/g, '"…"').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '(email)').replace(/https?:\/\/\S+/g, '(url)').slice(0, 200);
+    const sig = code + '|' + m; if (sentErrors.has(sig)) return; sentErrors.add(sig);
+    sb.from('error_logs').insert({code, message: m || null, app_version: APP_VERSION, ...ENV}).then(() => {}, () => {});
+  } catch {}
+}
+window.addEventListener('error', e => { if (e.filename && !e.filename.startsWith(location.origin)) return; logError('JS_ERROR', `${e.message} @${(e.filename || '').split('/').pop()}:${e.lineno}`); });
+window.addEventListener('unhandledrejection', e => logError('JS_ERROR', 'promise: ' + (e.reason?.message || e.reason?.name || '')));
+
+$('statsBtn').onclick = () => {
+  const off = statsOn();
+  localStorage.setItem(ANKEY, off ? '1' : '0');
+  renderStats(); if (!off) startGA();
+  toast(off ? '사용 통계·오류 보내기를 껐어요' : '사용 통계·오류 보내기를 켰어요');
+};
+function renderStats(){ $('statsVal').textContent = statsOn() ? '켬' : '끔'; }
+
+// ---------- 의견 보내기 · 오류 신고 ----------
+const FB_CATS = {usability: '사용하기 불편해요', bug: '오류·기록 문제', design: '디자인·화면', feature: '이런 기능이 있으면', etc: '기타'};
+function openFeedback(cat = 'usability'){
+  const form = el('div', 'fb');
+  let rating = 0;
+  const stars = el('div', 'stars'); stars.setAttribute('role', 'radiogroup'); stars.setAttribute('aria-label', '만족도');
+  const paint = () => [...stars.children].forEach((b, i) => { b.classList.toggle('on', i < rating); b.setAttribute('aria-checked', String(i + 1 === rating)); });
+  for (let i = 1; i <= 5; i++) { const b = btn('★', '', () => { rating = rating === i ? 0 : i; paint(); }); b.setAttribute('role', 'radio'); b.setAttribute('aria-label', `${i}점`); stars.append(b); }
+  const l1 = el('label'); l1.append('사용 경험은 어떠셨나요? (선택)', stars);
+  const cats = el('div', 'cats');
+  const drawCats = () => { cats.innerHTML = ''; Object.entries(FB_CATS).forEach(([id, t]) => { const c = btn(t, 'fchip', () => { cat = id; drawCats(); }); c.setAttribute('aria-pressed', String(cat === id)); cats.append(c); }); };
+  drawCats();
+  const l2 = el('label'); l2.append('어떤 의견인가요?', cats);
+  const ta = el('textarea'); ta.rows = 4; ta.maxLength = 1000;
+  ta.placeholder = cat === 'bug' ? '어떤 화면에서 무엇을 했을 때 문제가 생겼는지 알려 주세요.' : '자유롭게 남겨 주세요.';
+  const cnt = el('span', 'cnt', '0 / 1000');
+  ta.addEventListener('input', () => { cnt.textContent = `${ta.value.length} / 1000`; send.disabled = !ta.value.trim(); });
+  const l3 = el('label'); l3.append('내용', ta);
+  const mail = el('input'); mail.type = 'email'; mail.maxLength = 100; mail.placeholder = '답장이 필요하면 이메일을 남겨 주세요 (선택)'; mail.autocomplete = 'email';
+  const l4 = el('label'); l4.append('답장 받을 이메일 (선택)', mail);
+  const env = el('p', 'env', `함께 보내는 정보: 앱 버전 ${APP_VERSION} · ${ENV.platform} · ${ENV.browser} · ${ENV.display_mode === 'pwa' ? '홈 화면 앱' : '웹'}\n일기 내용과 감정 기록은 보내지 않아요.`);
+  env.style.whiteSpace = 'pre-line';
+  form.append(l1, l2, l3, cnt, l4, env);
+  const send = btn('보내기', 'primary wide', async () => {
+    const msg = ta.value.trim(); if (!msg) return;
+    const last = Number(localStorage.getItem(FBKEY)) || 0;
+    if (Date.now() - last < 30000) { toast('잠시 뒤에 다시 보내 주세요'); return; }
+    const contact = mail.value.trim();
+    if (contact && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact)) { toast('이메일 형식을 확인해 주세요'); mail.focus(); return; }
+    if (!sb) { copyFeedback(msg); return; }
+    send.disabled = true; send.textContent = '보내는 중…';
+    const {error} = await sb.from('feedback').insert({category: cat, rating: rating || null, message: msg, contact: contact || null, app_version: APP_VERSION, ...ENV});
+    if (error) {
+      console.warn(error); send.disabled = false; send.textContent = '보내기';
+      toast(/too many/.test(error.message || '') ? '지금은 의견이 많이 몰렸어요. 잠시 뒤 다시 보내 주세요' : '보내지 못했어요. 연결을 확인하고 다시 시도해 주세요', 3500);
+      return;
+    }
+    localStorage.setItem(FBKEY, String(Date.now())); track('feedback_submit');
+    closeSheet(); toast('소중한 의견 고마워요 💜', 2600);
+  });
+  send.disabled = true;
+  openSheet(cat === 'bug' ? '오류 신고하기' : '의견 보내기', [form], [send]);
+}
+function copyFeedback(msg){
+  navigator.clipboard?.writeText(`[기분 조각 ${APP_VERSION} 의견]\n${msg}`).then(() => toast('의견을 복사했어요'), () => {});
+}
+$('fbBtn').onclick = () => openFeedback('usability');
+$('bugBtn').onclick = () => openFeedback('bug');
+
+// ---------- 업데이트 소식 ----------
+const NEWS = [
+  ['v10', '2026.12.16', ['베타테스트를 시작해요 — 마이에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
+  ['v9', '2026.12.16', ['주간 돌아보기, 1년을 한눈에 보는 365 모자이크', '오늘 화면에 ‘지난날의 조각’', '이 달의 조각을 이미지로 저장·공유', '감정을 고를 때마다 새로운 질문']],
+  ['v8', '2026.12.16', ['목록이 달별 타임라인으로 바뀌었어요', '감정 여러 개로 모아 보기, 즐겨찾기 ⭐', '텍스트(.txt)로 내보내기']],
+  ['v7', '2026.12.16', ['화면 테마(시스템·라이트·다크)', '기록 창에서 좌우로 넘겨 이전·다음 기록 보기', '리포트 공동 1위·기록률 기준 표시, 글자 크기 키움', '여러 기기에서 고쳐도 최신 기록이 남도록 보강']],
+  ['v6', '2026.12.15', ['감정 이름·색·순서 고치기', '한 줄 일기 검색·감정별 모아 보기', '연도·월 바로 이동']],
+  ['v5', '2026.12.15', ['새 디자인과 아래 탭 메뉴', '쓰던 내용 자동 보관, 첫 방문 안내']],
+];
+function renderNewsDot(){ $('newsVal').textContent = localStorage.getItem(NWKEY) === APP_VERSION ? '' : 'NEW'; }
+$('newsBtn').onclick = () => {
+  const doc = el('div', 'news');
+  NEWS.forEach(([v, d, items]) => {
+    const h = el('h4', '', v); h.append(el('small', '', d)); doc.append(h);
+    const ul = el('ul'); items.forEach(t => ul.append(el('li', '', t))); doc.append(ul);
+  });
+  localStorage.setItem(NWKEY, APP_VERSION); renderNewsDot();
+  openSheet('업데이트 소식', [doc]);
+};
+
+// ---------- 자주 묻는 질문 ----------
+const FAQ = [
+  ['앱처럼 홈 화면에 설치하려면?', '아이폰은 Safari에서 열고 공유 버튼 → ‘홈 화면에 추가’를 눌러 주세요. 안드로이드는 Chrome 메뉴(⋮) → ‘앱 설치’ 또는 ‘홈 화면에 추가’를 눌러 주세요. 카카오톡 안에서 열었다면 오른쪽 아래 메뉴에서 다른 브라우저로 열어 주세요.'],
+  ['로그인하지 않아도 쓸 수 있나요?', '네. 로그인 없이 쓰면 기록은 이 기기의 브라우저에만 저장돼요. 브라우저 데이터를 지우거나 기기를 바꾸면 사라질 수 있으니 가끔 ‘백업 내보내기’를 해 두세요.'],
+  ['폰을 바꾸거나 다른 기기에서도 보고 싶어요.', '카카오로 로그인하면 계정에 보관돼서 다른 기기에서 같은 계정으로 로그인하면 그대로 볼 수 있어요. 로그인 전에 쓴 기록도 로그인하면 계정으로 옮겨져요.'],
+  ['‘계정에 올리지 못했어요’라고 나와요.', '인터넷이 끊겼거나 잠시 서버에 닿지 못한 거예요. 기록은 이 기기에 안전하게 남아 있고, 연결되면 자동으로 다시 올려요. 마이 탭의 ‘다시 시도’를 눌러도 돼요.'],
+  ['내 일기를 다른 사람이 볼 수 있나요?', '아니요. 계정에 보관된 기록은 본인만 읽고 쓸 수 있게 막혀 있어요. 리포트 이미지에도 일기 글은 담기지 않아요.'],
+  ['기록을 지우고 싶어요.', '날짜를 눌러 하나씩 지우거나, 마이 → ‘모든 기록 지우기’로 한 번에 지울 수 있어요. 계정까지 없애려면 로그인 후 ‘계정 탈퇴’를 눌러 주세요.'],
+];
+$('faqBtn').onclick = () => {
+  const doc = el('div', 'faq');
+  FAQ.forEach(([q, a]) => { const d = el('details'); d.append(el('summary', '', q), el('p', '', a)); doc.append(d); });
+  openSheet('자주 묻는 질문', [doc], [btn('그래도 궁금해요 · 의견 보내기', 'ghost', () => openFeedback('etc'))]);
+};
+
+// ---------- 베타테스트 안내 ----------
+function openBeta(){
+  const doc = el('div', 'news');
+  const sec = (t, items) => { doc.append(el('h4', '', t)); const ul = el('ul'); items.forEach(x => ul.append(el('li', '', x))); doc.append(ul); };
+  sec('베타테스트가 뭐예요?', ['정식으로 열기 전에 먼저 써 보고 의견을 들려주시는 기간이에요.', '기간 동안 기능이 바뀌거나 오류가 생길 수 있어요. 남긴 기록은 그대로 보관돼요.']);
+  sec('이렇게 써 보세요', ['하루 한 번, 감정 하나와 한 줄을 남겨 보세요. 매일 쓰지 않아도 괜찮아요.', '기록 탭의 달력·타임라인·검색, 리포트 탭의 주간·월간·1년 모자이크를 둘러보세요.', '휴대폰이라면 홈 화면에 추가해서 앱처럼 써 보세요.', '다른 기기에서도 쓰고 싶다면 카카오로 로그인해 보세요.']);
+  sec('의견은 이렇게', ['불편한 점, 오류, 바라는 기능 무엇이든 마이 → ‘의견 보내기’로 알려 주세요.', '오류가 나면 ‘오류 신고하기’에 어떤 화면에서 무엇을 했는지 적어 주시면 큰 도움이 돼요.']);
+  openSheet('기분 조각 베타테스트', [doc], [btn('의견 보내기', 'primary wide', () => openFeedback('usability'))]);
+}
+$('betaBtn').onclick = openBeta;
+
+// ---------- 친구에게 공유하기 ----------
+$('shareBtn').onclick = async () => {
+  const url = location.origin + location.pathname;
+  const text = '하루 한 조각, 나를 모으는 시간. 이모지 하나와 한 줄로 남기는 감정 일기 ‘기분 조각’';
+  if (navigator.share) { try { await navigator.share({title: '기분 조각', text, url}); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(`${text}\n${url}`); toast('링크를 복사했어요'); } catch { prompt('이 링크를 복사해 주세요', url); }
+};
+
+// ---------- 체험 모드 ----------
+// 가짜 기록으로 달력·타임라인·리포트·모자이크를 미리 둘러봐요. 실제 기록·서버와는 완전히 분리돼요.
+function demoData(){
+  const out = {}, t = parseKey(today);
+  const pick = ['good','calm','good','great','tired','meh','good','calm','sad','good','great','calm','anxious','good'];
+  const lines = ['퇴근길 노을이 예뻤다','오랜만에 친구랑 통화','점심 김치찌개 맛있었다','산책하다 고양이 만남','회의가 길어서 지쳤다','그냥 무난한 하루','새로 산 컵이 마음에 든다','비 오는 소리 들으며 낮잠','일이 잘 안 풀린 날','좋아하는 노래 발견','주말 계획 세우는 중','따뜻한 차 한 잔','발표 준비로 긴장','', '책 몇 장 읽었다'];
+  for (let i = 0; i < 120; i++) {
+    if (i % 7 === 3 || i % 11 === 5) continue;
+    const d = new Date(t); d.setDate(t.getDate() - i - 1);
+    out[keyOf(d)] = {mood: pick[(i * 5 + 3) % pick.length], text: lines[(i * 7) % lines.length], updated: 1, ...(i % 13 === 2 ? {fav: true} : {})};
+  }
+  const y = new Date(t); y.setFullYear(t.getFullYear() - 1); out[keyOf(y)] = {mood: 'great', text: '1년 전 오늘, 바다에 갔다', updated: 1, fav: true};
+  return out;
+}
+function enterDemo(){
+  if (demo) return;
+  closeSheet(); closeOnboard();
+  demo = true;
+  data = demoData(); tomb = {}; drafts = {}; moods = DEFAULT_MOODS.map(m => ({...m}));
+  selected = today; writing = false; view = parseKey(today); view.setDate(1); mzYear = view.getFullYear(); weekOff = 0;
+  $('demoBar').hidden = false; document.body.classList.add('demo');
+  renderAll(); renderSyncNote(); setPage('report');
+  toast('체험용 기록으로 둘러보는 중이에요', 2600);
+}
+function exitDemo(){
+  if (!demo) return;
+  demo = false;
+  data = loadData(); tomb = isObj(readJSON(TKEY, {})) ? readJSON(TKEY, {}) : {}; drafts = isObj(readJSON(DKEY, {})) ? readJSON(DKEY, {}) : {};
+  moods = loadMoods(); moodsAt = Number(localStorage.getItem(MTKEY)) || 0;
+  selected = today; writing = false; view = parseKey(today); view.setDate(1); mzYear = view.getFullYear(); weekOff = 0;
+  $('demoBar').hidden = true; document.body.classList.remove('demo');
+  renderAll(); renderSyncNote(); setPage('today');
+  toast('체험 모드를 끝냈어요. 이제 나의 조각을 모아 볼까요?', 2600);
+}
+$('demoBtn').onclick = enterDemo;
+$('obDemo').onclick = enterDemo;
+$('demoExit').onclick = exitDemo;
+
+// ---------- 새 버전 알림 ----------
+if ('serviceWorker' in navigator) {
+  let hadController = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadController) { hadController = true; return; } // 처음 설치될 때는 알리지 않기
+    $('updBar').hidden = false;
+  });
+  $('updBtn').onclick = () => {
+    if (writing && $('text').value.trim()) saveDraft(); // 쓰던 내용은 보관
+    location.reload();
+  };
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') navigator.serviceWorker.getRegistration().then(r => r?.update()).catch(() => {});
+  });
+}
+
+// ---------- 베타 표시 ----------
+$('betaTag').hidden = $('betaRow').hidden = $('obBeta').hidden = !BETA_MODE;
 
 // ---------- 전체 그리기 ----------
 function renderView(){ renderChips(); renderCalendar(); renderList(); renderReport(); renderWeek(); renderWeekly(); renderMosaic(); renderMemo(); }
@@ -2101,9 +2424,10 @@ function setTab(t){
   $('cal').hidden = t !== 'cal';
   $('listView').hidden = t !== 'list';
 }
-$('tabCal').onclick = () => setTab('cal');
-$('tabList').onclick = () => setTab('list');
-renderAll(); renderUndo(); renderSyncNote(); setPage('today');
+$('tabCal').onclick = () => { setTab('cal'); track('calendar_view'); };
+$('tabList').onclick = () => { setTab('list'); track('timeline_view'); };
+renderAll(); renderUndo(); renderSyncNote(); renderStats(); renderNewsDot(); setPage('today'); startGA();
+if (showOnboard) track('onboarding_view');
 </script>
 </body>
 </html>
