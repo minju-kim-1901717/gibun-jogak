@@ -178,6 +178,20 @@ textarea:focus{background:var(--card);border-color:color-mix(in srgb,var(--accen
 /* ---------- 베타·체험·업데이트 ---------- */
 .beta{font-size:11px;font-weight:800;letter-spacing:.02em;color:var(--accent-ink);background:var(--accent-soft);padding:3px 7px;border-radius:999px;transform:translateY(-1px)}
 .menu-title{margin:18px 0 4px}
+/* 마이 메뉴 접기: 휴대폰에서는 제목처럼 늘 펼쳐 두고, 웹에서는 눌러서 펼쳐요 */
+.fold-btn{display:block;width:100%;text-align:left;border:0;background:none;padding:0;margin:18px 0 4px;font:inherit;font-size:16px;font-weight:800;letter-spacing:-.03em;color:var(--text);pointer-events:none}
+.fold-btn small{display:none}
+@media (min-width:900px){
+  .fold-btn{pointer-events:auto;cursor:pointer;display:flex;align-items:center;gap:8px;margin:10px 0 0;padding:12px 14px;border-radius:16px;background:var(--fill);font-size:15px;flex-wrap:wrap;row-gap:2px}
+  .fold-btn::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 auto;transition:transform .2s;order:2}
+  .fold-btn[aria-expanded=true]::after{transform:rotate(-135deg);margin-top:4px}
+  .fold-btn small{display:block;order:3;flex-basis:100%;font-size:12px;font-weight:600;color:var(--muted);letter-spacing:0}
+  .fold-btn[aria-expanded=true] small{display:none}
+  .fold-btn:hover{background:var(--accent-soft)}
+  .fold-btn[aria-expanded=false] + .menu{display:none}
+  .fold-btn + .menu{margin-top:4px}
+  #foldSet{margin-top:14px}
+}
 .sync-retry{font-size:12px;padding:0 0 0 4px}
 .ob-beta{margin:20px 0 0;padding:12px 14px;border-radius:16px;background:var(--accent-soft);font-size:13px;line-height:1.6;color:var(--sub);text-align:left}
 .ob-beta b{color:var(--accent-ink);margin-right:4px}
@@ -678,7 +692,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
         </div>
       </div>
       <p class="acc-desc" id="localNote" style="margin:4px 2px 6px">기록은 이 기기(브라우저)에 저장돼요. 브라우저 데이터를 지우면 사라지니 가끔 백업해 두세요.</p>
-      <ul class="menu">
+      <button class="fold-btn" id="foldSet" aria-expanded="false" aria-controls="menuSet">설정·백업<small>감정 편집 · 백업 · 테마 · 개인정보</small></button>
+      <ul class="menu" id="menuSet">
         <li><button id="menuMoods">감정 편집</button></li>
         <li><button id="exportBtn">백업 내보내기<small>.json</small></button></li>
         <li><button id="exportTxt">텍스트로 내보내기<small>읽기용 .txt</small></button></li>
@@ -690,8 +705,8 @@ mark{background:color-mix(in srgb,var(--accent-2) 70%,transparent);color:inherit
         <li><button id="wipeBtn" class="danger">모든 기록 지우기</button></li>
         <li id="withdrawRow" hidden><button id="withdrawBtn" class="danger">계정 탈퇴</button></li>
       </ul>
-      <p class="card-title menu-title">기분 조각과 함께하기</p>
-      <ul class="menu">
+      <button class="fold-btn" id="foldHelp" aria-expanded="false" aria-controls="menuHelp">기분 조각과 함께하기<small id="foldHelpSub">의견 보내기 · 업데이트 소식 · 자주 묻는 질문</small></button>
+      <ul class="menu" id="menuHelp">
         <li id="betaRow" hidden><button id="betaBtn">베타테스트 안내<small>Beta</small></button></li>
         <li id="surveyRow" hidden><button id="surveyBtn">베타 마무리 설문 (3분)<small id="surveyVal"></small></button></li>
         <li><button id="fbBtn">의견 보내기</button></li>
@@ -2258,7 +2273,7 @@ $('themeBtn').onclick = () => {
   localStorage.setItem(THKEY, theme); toast(`화면 테마: ${THEMES[theme]}`);
 };
 const BETA_MODE = true; // 베타가 끝나면 false로 바꾸면 베타 표시·안내가 모두 숨겨져요
-const APP_VERSION = 'v12'; // sw.js의 VERSION과 같게 맞춰 주세요
+const APP_VERSION = 'v13'; // sw.js의 VERSION과 같게 맞춰 주세요
 $('appVer').textContent = `기분 조각 ${APP_VERSION}${BETA_MODE ? ' Beta' : ''} · 2026.12.16 업데이트`;
 
 // ============================================================
@@ -2478,8 +2493,22 @@ function openSurvey(){
 }
 $('surveyBtn').onclick = openSurvey;
 
+// ---------- 마이 메뉴 접기 (웹) ----------
+const FOLDKEY = 'one-line-mood-diary-my-open';
+function setFold(id, open){
+  $(id).setAttribute('aria-expanded', String(open));
+  const o = readJSON(FOLDKEY, {}) || {}; o[id] = open; localStorage.setItem(FOLDKEY, JSON.stringify(o));
+}
+['foldSet', 'foldHelp'].forEach(id => {
+  $(id).setAttribute('aria-expanded', String(!!(readJSON(FOLDKEY, {}) || {})[id]));
+  $(id).onclick = () => setFold(id, $(id).getAttribute('aria-expanded') !== 'true');
+});
+// 설문 차례가 오면 '함께하기'를 펼쳐서 NEW가 보이게
+if (surveyDue()) $('foldHelp').setAttribute('aria-expanded', 'true');
+
 // ---------- 업데이트 소식 ----------
 const NEWS = [
+  ['v13', '2026.12.16', ['웹에서 마이 메뉴를 접어 두어 화면이 짧아졌어요']],
   ['v12', '2026.12.16', ['휴대폰 리포트를 주간·월간·연간 탭으로 나누고 월간을 짧게', '웹에서는 주간·연간을 나란히 보여 줘요']],
   ['v11', '2026.12.16', ['베타 마무리 설문: 첫 기록 2주 뒤 앱 안에서 3분 설문을 받아요']],
   ['v10', '2026.12.16', ['베타테스트를 시작해요 — 마이에서 의견 보내기·오류 신고를 할 수 있어요', '체험 모드: 기록이 쌓이면 어떻게 보이는지 미리 둘러보기', '연결이 끊긴 채 지운 기록도 연결되면 계정에서 마저 지워요', '계정 저장이 끝난 뒤에만 ‘계정에도 저장됐어요’를 보여 줘요', '여러 탭에서 열어도 기록이 맞춰져요', '새 버전이 나오면 알려 드려요']],
